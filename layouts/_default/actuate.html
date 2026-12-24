@@ -1,0 +1,21 @@
+{{ define "main" }}<main class="act">
+<div class="hero"><video src="{{ "video/belt.mp4" | relURL }}" poster="{{ "video/belt.jpg" | relURL }}" muted loop autoplay playsinline aria-label="A simulated ABB arm picks parts from a moving belt"></video>
+<div class="w"><h1>Actuate</h1><p>A robot controller with Python programs, live 3D in the browser, and a debugger in VS Code.</p><div class="row"><a class="b" href="{{ site.Params.demo }}">Try it in your browser</a><a class="b l" href="#videos">Watch the videos</a></div></div></div>
+<section id="videos"><div class="w"><h2>See it work</h2><p class="soft" style="margin-top:14px">Short recordings of the real software, about 45 seconds each.</p>{{ $base := site.Params.videoBase }}{{ range site.Data.videos }}<div class="grp"><h3>{{ .group }}</h3><div class="vids">{{ range .videos }}{{ $src := .youtube }}{{ if and (not $src) $base }}{{ $src = printf "%s%s.mp4" $base .key }}{{ end }}<button class="v" type="button"{{ with $src }} data-src="{{ . }}"{{ else }} disabled{{ end }}><i><img src="{{ printf "img/actuate/%s.jpg" .key | relURL }}" alt="" loading="lazy" width="880" height="495"><em>{{ if $src }}{{ .length }}{{ else }}Soon{{ end }}</em></i><h3>{{ .title }}</h3><small>{{ .text }}</small></button>{{ end }}</div></div>{{ end }}</div></section>
+<section class="stone"><div class="w"><h2>For engineers</h2><div class="facts">
+<div><h3>Checked before it moves</h3><p>Each move is planned and checked for joint limits and collisions first. A move that fails is refused, with the reason.</p></div>
+<div><h3>Written in C++</h3><p>The same controller code runs natively and, compiled to WebAssembly, in the browser demo.</p></div>
+<div><h3>Different arms, one interface</h3><p>ABB IRB 1200, Franka FR3, SO-101 and my own Rodot, with five, six or seven joints.</p></div>
+<div><h3>Simulated or real</h3><p>A cell runs in simulation or drives hardware. There are drivers for ABB’s EGM interface and for serial bus servos.</p></div>
+<div><h3>Several robots in one cell</h3><p>Arms share a workspace without colliding, or attach to one box and carry it together.</p></div>
+<div><h3>Open to other software</h3><p>An HTTP interface for your own tools, and an MCP server so AI agents can use the robot.</p></div></div></div></section>
+<section class="deep"><div class="w end"><h2>Drive one yourself</h2><p class="soft">Pick a robot, open an example and press Run. It works on a phone too.</p><a class="b" href="{{ site.Params.demo }}">Open the live demo</a></div></section>
+<dialog id="dlg" aria-labelledby="dlg-t"><div class="play"></div><div><h3 id="dlg-t"></h3><form method="dialog"><button class="b l">Close</button></form></div></dialog>
+<script>{
+const d=document.getElementById('dlg'),p=d.querySelector('.play');
+document.getElementById('videos').addEventListener('click',e=>{const b=e.target.closest('.v');if(!b||!b.dataset.src)return;const s=b.dataset.src,m=document.createElement(s.endsWith('.mp4')?'video':'iframe');
+if(m.tagName==='VIDEO'){m.controls=m.autoplay=true;m.src=s}else{m.allow='autoplay; fullscreen; encrypted-media';m.allowFullscreen=true;m.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(s)+'?autoplay=1&rel=0'}
+m.title=d.querySelector('h3').textContent=b.querySelector('h3').textContent;p.replaceChildren(m);d.showModal()});
+d.addEventListener('close',()=>p.replaceChildren());d.addEventListener('click',e=>{if(e.target===d)d.close()});
+}</script>
+</main>{{ end }}

@@ -1,5 +1,6 @@
 ---
 title: "VR Robot"
+description: "The same arm in a VR headset."
 date: 2022-11-05T13:33:40-07:00
 ---
 

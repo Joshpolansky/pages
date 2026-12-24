@@ -1,0 +1,14 @@
+{{ define "main" }}<main>
+<div class="hero"><video src="{{ "video/carry.mp4" | relURL }}" poster="{{ "video/carry.jpg" | relURL }}" muted loop autoplay playsinline aria-label="Two simulated Franka arms lift and tilt a box together"></video>
+<div class="w"><h1>Josh Polansky</h1><p>Engineer and robot wrangler. I build robot controllers, and the tools to program them.</p><div class="row"><a class="b" href="{{ "actuate/" | relURL }}">See Actuate</a><a class="b l" href="#projects">Other projects</a></div></div></div>
+<section class="deep"><div class="w feat"><img src="{{ "img/actuate/conveyor.jpg" | relURL }}" alt="A robot arm picks yellow parts from a moving belt"><div><h2>Actuate</h2><p class="soft">The robot controller I’m building. You program it in Python, watch it in a browser or VS Code, and run the same program on different arms.</p><p class="soft">The demo runs the controller in your browser, with nothing to install.</p><div class="row"><a class="b" href="{{ site.Params.demo }}">Try it in your browser</a><a class="b l" href="{{ "actuate/" | relURL }}">Watch the videos</a></div></div></div></section>
+<section class="stone" id="projects"><div class="w duo"><div><h2>Other projects</h2></div><div class="list">
+<a href="https://github.com/Joshpolansky/Loom"><h3>Loom</h3><span>C++</span><p class="soft">A PLC-like runtime that loads control modules as plugins and shows their live data in a web page.</p></a>
+<a href="https://github.com/Joshpolansky/LoomUI"><h3>Loom for VS Code</h3><span>TypeScript</span><p class="soft">Build, run and debug Loom modules from the editor, with hot reload while the runtime keeps running.</p></a>
+</div></div></section>
+<section class="stone" id="tools" style="padding-top:0"><div class="w duo"><div><h2>Small tools</h2></div><div class="list">
+<a href="{{ "tools/euler/" | relURL }}"><h3>Euler angles</h3><span>Tool</span><p class="soft">Everyone uses a different convention. This table converts between them.</p></a>
+<a href="{{ "robots/basic/" | relURL }}"><h3>Basic robot</h3><span>3D</span><p class="soft">An ABB IRB 1200 you can drive around in the page.</p></a>
+</div></div></section>
+<section id="about"><div class="w me"><img src="{{ "img/josh.jpg" | relURL }}" alt="Josh Polansky"><div><h2>About</h2><p class="soft">I love to play with robots. This site is where I put the things I make for them: a controller, a runtime, and small tools that I kept needing at work.</p><p><a href="{{ site.Params.github }}">GitHub</a></p></div></div></section>
+</main>{{ end }}

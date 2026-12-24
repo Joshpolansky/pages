@@ -1,67 +1,12 @@
-baseurl = "/"
+baseURL = "/"
 title = "Josh Polansky"
-theme = "hugo-coder"
-languagecode = "en"
-defaultcontentlanguage = "en"
-
-paginate = 20
-
-pygmentsstyle = "bw"
-pygmentscodefences = true
-pygmentscodefencesguesssyntax = true
-
-disqusShortname = "yourdiscussshortname"
+languageCode = "en"
+disableKinds = ["taxonomy", "term", "RSS"]
 
 [params]
-  author = "Josh Polansky"
-  info = "Engineer and Robot Wrangler"
-  description = "Josh Polansky's personal website"
-  keywords = "developer,personal"
-  gravatar = "me@ajoshp.com"
-
-  favicon_32 = "/img/favicon-32x32.png"
-  favicon_16 = "/img/favicon-16x16.png"
-
-  since = 2022
-
-  enableTwemoji = true
-
-  colorScheme = "auto"
-  hidecolorschemetoggle = false
-
-  # customCSS = ["css/custom.css"]
-  # customSCSS = ["scss/custom.scss"]
-  # customJS = ["js/custom.js"]
+  description = "Josh Polansky builds robot controllers and the tools to program them."
+  demo = "https://joshpolansky.github.io/Actuate/"
+  github = "https://github.com/joshpolansky/"
 
 [markup.goldmark.renderer]
-unsafe= true
-
-[taxonomies]
-  category = "categories"
-  series = "series"
-  tag = "tags"
-  author = "authors"
-
-# Social links
-[[params.social]]
-  name = "Github"
-  icon = "fa fa-github fa-2x"
-  weight = 1
-  url = "https://github.com/joshpolansky/"
-
-# Menu links
-[[menu.main]]
-  name = "Tools"
-  weight = 1
-  url  = "tools/"
-  
-# Menu links
-[[menu.main]]
-  name = "Fun"
-  weight = 2
-  url  = "robots/"
-  
-[[menu.main]]
-  name = "About"
-  weight = 3
-  url = "about/"
+unsafe = true

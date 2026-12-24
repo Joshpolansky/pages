@@ -1,5 +1,6 @@
 ---
 title: "Traces"
+description: "A place for a CSV trace viewer. Not built yet."
 date: 2022-11-05T13:33:40-07:00
 ---
 

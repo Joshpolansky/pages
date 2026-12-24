@@ -1,5 +1,6 @@
 ---
 title: "Basic Robot"
+description: "An ABB IRB 1200 you can drive around in the page."
 date: 2022-11-05T13:33:40-07:00
 ---
 

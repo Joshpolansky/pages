@@ -1,11 +1,6 @@
 ---
-title: "About Me"
-date: 2022-11-05T13:33:40-07:00
+title: "About"
 ---
+I love to play with robots. This site is where I put the things I make for them: a controller, a runtime, and small tools that I kept needing at work.
 
-Hello! Thanks for stopping by.
-
-I love to play with robots! This "About" isn't really about me, more about this website. 
-
-I decided to finally make myself a website, mostly because there are a bunch of tools that I need for my work and having them on the web is pretty convenient. There will probably be some fun things too. We'll see where it goes. 
-
+The code I share is on [GitHub](https://github.com/joshpolansky/).
