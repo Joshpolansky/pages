@@ -1,6 +1,18 @@
 {{ define "main" }}<main class="act">
 <div class="hero"><video src="{{ "video/belt.mp4" | relURL }}" poster="{{ "video/belt.jpg" | relURL }}" muted loop autoplay playsinline aria-label="A simulated ABB arm picks parts from a moving belt"></video>
 <div class="w"><h1>Actuate</h1><p>A robot controller with Python programs, live 3D in the browser, and a debugger in VS Code.</p><div class="row"><a class="b" href="{{ site.Params.demo }}">Try it in your browser</a><a class="b l" href="#videos">Watch the videos</a></div></div></div>
+<section class="deep"><div class="w code"><div><h2>A pick from a moving belt</h2><p class="soft" style="margin-top:18px">Inside the block, positions are relative to the part. The controller adds the belt’s motion, and the arm stays with the part even when the belt stops.</p></div>
+<pre><b>while</b> True:
+    part = belt.next_part()
+
+    <b>with</b> robot.track(part) <b>as</b> ride:
+        ride.move_to([<s>-40, 0, 60, 180, 0, 0</s>])
+        ride.move_to([<s>-40, 0, 40, 180, 0, 0</s>])
+        robot.gripper.close()
+        robot.hold(part)   <u># it goes with the tool</u>
+        ride.move_to([<s>-40, 0, 120, 180, 0, 0</s>])
+
+    robot.move_to_target(<s>"Above Tray"</s>)</pre></div></section>
 <section id="videos"><div class="w"><h2>See it work</h2><p class="soft" style="margin-top:14px">Short recordings of the real software, about 45 seconds each.</p>{{ $base := site.Params.videoBase }}{{ range site.Data.videos }}<div class="grp"><h3>{{ .group }}</h3><div class="vids">{{ range .videos }}{{ $src := .youtube }}{{ if and (not $src) $base }}{{ $src = printf "%s%s.mp4" $base .key }}{{ end }}<button class="v" type="button"{{ with $src }} data-src="{{ . }}"{{ else }} disabled{{ end }}><i><img src="{{ printf "img/actuate/%s.jpg" .key | relURL }}" alt="" loading="lazy" width="880" height="495"><em>{{ if $src }}{{ .length }}{{ else }}Soon{{ end }}</em></i><h3>{{ .title }}</h3><small>{{ .text }}</small></button>{{ end }}</div></div>{{ end }}</div></section>
 <section class="stone"><div class="w"><h2>For engineers</h2><div class="facts">
 <div><h3>Checked before it moves</h3><p>Each move is planned and checked for joint limits and collisions first. A move that fails is refused, with the reason.</p></div>
