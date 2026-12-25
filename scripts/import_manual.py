@@ -29,7 +29,9 @@ WORDS = SITE / "private-words.txt"
 ALLOWED_IPS = {
     "192.168.125.1",  # the service port address of every ABB IRC5
     "192.168.1.50",   # an example camera
+    "192.168.1.20",   # an example controller
 }
+DOCUMENTATION = ipaddress.ip_network("192.0.2.0/24")  # reserved for examples (RFC 5737)
 ALLOWED_EMAILS = {"actuate@ajoshp.com"}  # the public contact address
 ALLOWED_DRIVE_PATHS = ("c:/actuate", "c:/program files")
 
@@ -114,7 +116,7 @@ def private_in(text, words):
             ip = ipaddress.ip_address(m.group())
         except ValueError:
             continue
-        local = ip.is_loopback or ip.is_unspecified
+        local = ip.is_loopback or ip.is_unspecified or ip in DOCUMENTATION
         if not ip.is_global and not local and m.group() not in ALLOWED_IPS:
             yield "a private address", m.group(), m.start()
     public = PUBLIC_OWNER.sub(lambda m: " " * len(m.group()), text)
