@@ -30,6 +30,7 @@ ALLOWED_IPS = {
     "192.168.125.1",  # the service port address of every ABB IRC5
     "192.168.1.50",   # an example camera
 }
+ALLOWED_EMAILS = {"actuate@ajoshp.com"}  # the public contact address
 ALLOWED_DRIVE_PATHS = ("c:/actuate", "c:/program files")
 
 OWNER = "joshpolansky"
@@ -106,7 +107,8 @@ def private_in(text, words):
         if not any(path == p or path.startswith(p + "/") for p in ALLOWED_DRIVE_PATHS):
             yield "a drive path", m.group(), m.start()
     for m in EMAIL.finditer(text):
-        yield "an e-mail address", m.group(), m.start()
+        if m.group().lower() not in ALLOWED_EMAILS:
+            yield "an e-mail address", m.group(), m.start()
     for m in IPV4.finditer(text):
         try:
             ip = ipaddress.ip_address(m.group())
