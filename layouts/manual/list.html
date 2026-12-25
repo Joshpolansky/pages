@@ -1,0 +1,7 @@
+{{ define "title" }}{{ .Title }} – {{ site.Title }}{{ end }}
+{{ define "head" }}{{ partial "manual-head.html" . }}{{ end }}
+{{ define "main" }}<main>
+<section class="man-top"><div class="w"><h1>{{ .Title }}</h1><div class="soft">{{ .Content }}</div>{{ partial "manual-search.html" . }}</div></section>
+<section class="stone"><div class="w">{{ range partial "manual-parts.html" . }}<div class="duo part"><div>{{ with .number }}<p class="soft">{{ . }}</p>{{ end }}<h2>{{ .title }}</h2></div>
+<ul>{{ range .pages }}<li><a href="{{ .RelPermalink }}"><span>{{ .Params.chapter }}</span>{{ .Title }}</a></li>{{ end }}</ul></div>{{ else }}<p>No chapters have been published yet.</p>{{ end }}</div></section>
+</main>{{ end }}

@@ -1,0 +1,12 @@
+{{- /* The manual's parts with the chapters that exist, in reading order: (dict "number" "title" "pages"). */ -}}
+{{- $all := (site.GetPage "/manual").RegularPages.ByWeight -}}
+{{- $parts := slice -}}{{- $placed := slice -}}
+{{- range site.Data.manual.parts -}}
+  {{- $pages := slice -}}
+  {{- range .chapters -}}{{- range where $all "Params.chapter" (printf "%v" .) -}}{{- $pages = $pages | append . -}}{{- $placed = $placed | append .RelPermalink -}}{{- end -}}{{- end -}}
+  {{- if $pages -}}{{- $parts = $parts | append (dict "number" .number "title" .title "pages" $pages) -}}{{- end -}}
+{{- end -}}
+{{- $rest := slice -}}
+{{- range $all -}}{{- if not (in $placed .RelPermalink) -}}{{- $rest = $rest | append . -}}{{- end -}}{{- end -}}
+{{- if $rest -}}{{- $parts = $parts | append (dict "number" "" "title" "Other Chapters" "pages" $rest) -}}{{- end -}}
+{{- return $parts -}}

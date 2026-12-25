@@ -1,0 +1,41 @@
+# Parts of the manual, in reading order. A chapter is named by its file number (or its letter,
+# for an appendix). Chapters that do not exist yet are left out of the pages.
+
+[[parts]]
+title = "Getting Started"
+number = "Part I"
+chapters = [1, 2, 3]
+
+[[parts]]
+title = "Setting Up a Cell"
+number = "Part II"
+chapters = [4, 5, 6, 7, 8, 9, 10]
+
+[[parts]]
+title = "Moving the Robot"
+number = "Part III"
+chapters = [11, 12, 13, 14, 15, 16]
+
+[[parts]]
+title = "Programs"
+number = "Part IV"
+chapters = [17, 18, 19, 20, 21]
+
+[[parts]]
+title = "Clients and Integration"
+number = "Part V"
+chapters = [22, 23, 24, 25, 26, 27, 28]
+
+[[parts]]
+title = "Operation"
+number = "Part VI"
+chapters = [29, 30, 31, 32]
+
+[[parts]]
+title = "Moving Frames and Carriers"
+number = "Part VII"
+chapters = [33, 34]
+
+[[parts]]
+title = "Appendices"
+chapters = ["A", "B", "C"]

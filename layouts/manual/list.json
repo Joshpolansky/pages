@@ -1,0 +1,21 @@
+{{- /* The search index: every chapter's sections, as [anchor, heading, text, section the heading is in]. */ -}}
+{{- $out := slice -}}
+{{- range partial "manual-parts.html" . -}}{{- range .pages -}}
+  {{- $sections := slice -}}{{- $over := "" -}}
+  {{- range $i, $part := split (replaceRE "<h([23]) " "@@SECTION@@$1" .Content) "@@SECTION@@" -}}
+    {{- $id := "" -}}{{- $head := "" -}}{{- $body := $part -}}
+    {{- $in := "" -}}
+    {{- if $i -}}
+      {{- $level := substr $part 0 1 -}}{{- $part = substr $part 1 -}}
+      {{- $id = index (findRE "[^\"= >]+" (strings.TrimPrefix "id=" $part) 1) 0 -}}
+      {{- $cut := split $part "</h" -}}
+      {{- $head = replaceRE "^[^>]*>" "" (index $cut 0) | plainify | htmlUnescape -}}
+      {{- if eq $level "2" -}}{{- $over = $head -}}{{- else -}}{{- $in = $over -}}{{- end -}}
+      {{- $body = replaceRE "(?s)^.*?</h[23]>" "" $part -}}
+    {{- end -}}
+    {{- $text := replaceRE "\\s+" " " (replaceRE "<(/?(?:p|li|td|th|tr|pre|div|h[1-6]|blockquote|br))" " <$1" $body | plainify | htmlUnescape) -}}{{- $text = trim $text " " -}}
+    {{- if or $head $text -}}{{- $sections = $sections | append (slice (slice $id $head $text $in)) -}}{{- end -}}
+  {{- end -}}
+  {{- $out = $out | append (dict "title" (printf "%s. %s" .Params.chapter .Title) "url" .RelPermalink "sections" $sections) -}}
+{{- end -}}{{- end -}}
+{{- $out | jsonify -}}

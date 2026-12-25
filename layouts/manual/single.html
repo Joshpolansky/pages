@@ -1,0 +1,16 @@
+{{ define "title" }}{{ .Title }} – {{ .CurrentSection.Title }} – {{ site.Title }}{{ end }}
+{{ define "head" }}{{ partial "manual-head.html" . }}{{ end }}
+{{ define "main" }}
+{{- $here := .RelPermalink -}}{{- $parts := partial "manual-parts.html" . -}}
+{{- $order := slice -}}{{- $part := dict -}}{{- $at := 0 -}}
+{{- range $p := $parts -}}{{- range .pages -}}{{- if eq .RelPermalink $here -}}{{- $at = len $order -}}{{- $part = $p -}}{{- end -}}{{- $order = $order | append . -}}{{- end -}}{{- end -}}
+<main class="w man">
+<div class="side">{{ partial "manual-search.html" . }}
+<details class="chapters"><summary>Chapters</summary><nav aria-label="Chapters">{{ range $parts }}<h2>{{ with .number }}{{ . }}. {{ end }}{{ .title }}</h2><ul>{{ range .pages }}<li><a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $here }} aria-current="page"{{ end }}><span>{{ .Params.chapter }}</span>{{ .Title }}</a></li>{{ end }}</ul>{{ end }}</nav></details></div>
+{{ if in .TableOfContents "<li>" }}<details class="toc"><summary>On this page</summary>{{ .TableOfContents }}</details>{{ end }}
+<script>{const q=matchMedia('(min-width:821px)'),t=matchMedia('(min-width:1180px)'),f=()=>{document.querySelector('.chapters').open=q.matches;const c=document.querySelector('.toc');if(c)c.open=t.matches};f();q.onchange=t.onchange=f}</script>
+<article class="doc"><p class="crumb"><a href="{{ .CurrentSection.RelPermalink }}">{{ .CurrentSection.Title }}</a>{{ with $part.title }} / {{ . }}{{ end }}</p>
+<h1>{{ .Params.chapter }}. {{ .Title }}</h1>
+{{ .Content | replaceRE "<table>" "<div class=\"scroll\" role=\"region\" aria-label=\"Table\" tabindex=\"0\"><table>" | replaceRE "</table>" "</table></div>" | replaceRE "(?i)<p><strong>(in\\s+development[^<]*)</strong>" "<p class=\"dev\"><strong>$1</strong>" | safeHTML }}
+<nav class="turn" aria-label="Previous and next chapter">{{ if gt $at 0 }}{{ with index $order (sub $at 1) }}<a rel="prev" href="{{ .RelPermalink }}"><small>Previous</small>{{ .Params.chapter }}. {{ .Title }}</a>{{ end }}{{ end }}{{ if lt (add $at 1) (len $order) }}{{ with index $order (add $at 1) }}<a rel="next" href="{{ .RelPermalink }}"><small>Next</small>{{ .Params.chapter }}. {{ .Title }}</a>{{ end }}{{ end }}</nav></article>
+</main>{{ end }}

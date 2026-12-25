@@ -21,7 +21,7 @@ section{padding-block:clamp(56px,7vw,104px)}.deep{background:var(--deep)}.stone{
 dialog{border:0;border-radius:12px;padding:0;background:#101316;color:var(--ink);width:min(960px,94vw)}dialog::backdrop{background:#0a0c0ed9}dialog img{width:100%}dialog div{padding:18px 22px;display:flex;gap:16px;align-items:center;justify-content:space-between}
 [hidden]{display:none!important}
 @media(max-width:820px){.hero .w{min-height:0;padding-top:0;padding-bottom:52px}.hero video,.act .hero video{position:static;translate:none;width:118vw;max-width:none;margin:0 -9vw -10px}.hero h1{font-size:clamp(44px,12.5vw,64px)}.feat,.duo,.code,.facts{grid-template-columns:minmax(0,1fr)}.vids{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}.me{grid-template-columns:minmax(0,1fr)}.me img{width:140px}}
-@media(max-width:560px){.hero h1{max-width:none}.vids{grid-template-columns:minmax(0,1fr)}.vids.one .v{grid-column:auto}header a.x{display:none}pre{font-size:12px;padding:16px 14px}}
+@media(max-width:560px){.hero h1{max-width:none}.vids{grid-template-columns:minmax(0,1fr)}.vids.one .v{grid-column:auto}header a.x{display:none}header .w{padding-inline:16px;gap:clamp(9px,3.4vw,14px)}header a{font-size:clamp(13px,3.75vw,16px)}pre{font-size:12px;padding:16px 14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.v img{transition:none}}
 
 .v:disabled{cursor:default}.v:disabled:hover img{scale:none}
