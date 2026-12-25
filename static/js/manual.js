@@ -76,3 +76,22 @@
   list.addEventListener('click', e => { if (e.target.closest('a')) close(); });
   document.addEventListener('click', e => { if (!box.contains(e.target)) close(); });
 }
+
+// A picture opens at its full size, to be scrolled: a screenshot is not readable at a phone's width.
+for (const img of document.querySelectorAll('.doc img')) {
+  img.tabIndex = 0;
+  img.setAttribute('role', 'button');
+  const open = () => {
+    const d = document.createElement('dialog'), big = new Image(img.naturalWidth);
+    d.className = 'zoom';
+    big.src = img.src;
+    big.alt = img.alt;
+    d.append(big);
+    d.addEventListener('click', () => d.close());
+    d.addEventListener('close', () => { d.remove(); img.focus(); });
+    document.body.append(d);
+    d.showModal();
+  };
+  img.addEventListener('click', open);
+  img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+}
