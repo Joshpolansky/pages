@@ -10,6 +10,9 @@ which git ignores and the published site never reads.
 Words that must not be public are listed in private-words.txt, one regular expression a line.
 The file is not in the repository, since the repository is public. Without it nothing is
 imported.
+
+The manual's "Not verified here" notes say what was not tried while a chapter was written. They
+are for its authors and are left out.
 """
 import argparse
 import ipaddress
@@ -55,6 +58,9 @@ IMAGE = re.compile(r"!\[([^\[\]]*)\]\(\s*<?([^()\s<>]+)>?(\s+\"[^\"]*\")?\s*\)")
 LINK = re.compile(
     r"(?<!!)\[((?:[^\[\]]|!?\[[^\[\]]*\](?:\([^()]*\))?)*)\]\(\s*<?([^()\s<>]+)>?(\s+\"[^\"]*\")?\s*\)")
 REFERENCE = re.compile(r"^ {0,3}\[[^\]]+\]:\s*\S+", re.M)
+# A "Not verified here" note: a quote, or a paragraph that starts with the words in italics.
+AUTHOR_NOTE = re.compile(
+    r"^[ \t]*(?:>[ \t]*\*\*Not verified here\.\*\*.*(?:\n[ \t]*>.*)*|\*Not verified here:\*.*(?:\n[ \t]*\S.*)*)", re.M)
 HTML_TAG = re.compile(r"</?[A-Za-z][\w-]*(?:\s[^<>]*)?/?>")
 
 
@@ -167,6 +173,9 @@ def main():
 
     for name, (key, slug) in chapters.items():
         text = (source / name).read_text("utf-8-sig").replace("\r\n", "\n")
+        text = AUTHOR_NOTE.sub(lambda m: "\n" * m.group().count("\n"), text)  # line numbers stay right
+        for m in re.finditer("not verified here", text, re.I):
+            refused.append((name, line_of(text, m.start()), "a note for the authors", m.group()))
         for what, found, pos in private_in(name, words):
             refused.append((name, 0, what, found))
         for what, found, pos in private_in(text, words):
