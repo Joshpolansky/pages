@@ -7,3 +7,7 @@ docs/.hugo_build.lock
 /resources/
 .hugo_build.lock
 preview.toml
+
+# The manual import
+/.manual-preview/
+/private-words.txt

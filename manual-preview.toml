@@ -1,0 +1,10 @@
+# hugo server --config config.toml,manual-preview.toml
+# Shows the result of `import_manual.py <folder> --preview` in place of content/manual.
+[[module.mounts]]
+source = "content"
+target = "content"
+excludeFiles = "manual/**"
+
+[[module.mounts]]
+source = ".manual-preview"
+target = "content/manual"
