@@ -12,6 +12,7 @@
   videos:
     - { key: motion-quality, title: Motion quality, text: "Corners, curves, and how the joints follow them.", length: "0:43", youtube: "BVIvlEC33T4" }
     - { key: collision-checking, title: Collision checking, text: Every move is checked before it starts., length: "0:36", youtube: "APb12naUXcg" }
+    - { key: planning, title: Planning around obstacles, text: "A blocked move, and a way round it.", length: "1:00", youtube: "" }
     - { key: redundancy, title: Seven joints, text: The elbow moves while the tool holds still., length: "0:57", youtube: "igEb64hT0y0" }
     - { key: safety-diagnostics, title: Safety and diagnostics, text: "Stops, limits and what the arm is doing.", length: "0:38", youtube: "ATsjPipdczQ" }
 - group: Work together
