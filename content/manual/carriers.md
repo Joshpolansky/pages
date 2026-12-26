@@ -175,7 +175,7 @@ Click **Run together** once more. The program finds the robots attached, and car
 of the box was refused, since it would have brought an arm into the table. Only a restart of the
 controller puts a carrier back to its first pose without moving it.
 
-[Chapter 23](../vscode-extension/) describes the Cell Viewer in VS Code, which shows the same.
+[Chapter 23](../vscode-extension/) describes the 3D View in VS Code, which shows the same.
 
 ## What is refused
 
@@ -236,7 +236,7 @@ arm away first.
 
 ## In the clients
 
-The Cell panel of the web GUI and the Cell Viewer of the VS Code extension list each carrier with its
+The Cell panel of the web GUI and the 3D View of the VS Code extension list each carrier with its
 state (`moving`, `at rest`, `no robot attached`) and its robots. **Release** detaches a robot, for
 example one that a stopped program left attached.
 

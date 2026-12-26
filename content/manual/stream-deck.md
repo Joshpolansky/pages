@@ -67,9 +67,9 @@ While a 1 s hold counts, the key reads `keep holding`. Letting go early does not
 A key flashes the Stream Deck's warning triangle when the controller refused or did not answer.
 The reason is in the plugin's log, `com.actuate.robot.sdPlugin/logs/com.actuate.robot.0.log`.
 
-> **The Emergency Stop key is a software stop.** It latches the controller's stop through the
-> Stream Deck app and the network. It is not a safety device and does not replace the robot's
-> emergency stop circuit.
+> **The Emergency Stop key is a software stop.** It latches every robot of the cell through the
+> Stream Deck app and the network; the reset is for the connected robot only. It is
+> not a safety device and does not replace the robot's emergency stop circuit.
 
 ## A layout for 15 keys
 

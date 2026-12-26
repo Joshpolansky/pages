@@ -63,8 +63,9 @@ A move returns when the robot has arrived. The `_async` form returns at once
 | `robot.move_to_target(name)`, `robot.move_to_target_async(name)` | To a saved target: a joint move to a joint target, a straight line to a Cartesian one. |
 | `robot.move_to_target_linear(name)` | To a saved target in a straight line. |
 | `robot.move_to_target_joint(name)` | To a saved target with a joint move. |
+| `robot.plan_to(goal)` | Finds a way round what is in the scene, and returns a plan. What is not in the scene is not avoided: with no floor in it, the way may go under the robot. The way may pass as near to things as the collision margin. `goal` is a target's name, `robot.joints(...)` or `robot.tcp(...)`. Nothing moves until `plan.run()` or `plan.run_async()`. Waypoints that wait for `robot.run_waypoints()` are not run by any of these: a `MoveError` says so. `plan.save(name)` keeps the plan as a saved path. [Chapter 12](../motion/#moves-round-obstacles) has the details. |
 
-All take these options:
+All but `robot.plan_to` take these options:
 
 | Option | |
 |---|---|

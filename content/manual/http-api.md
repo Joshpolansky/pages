@@ -355,6 +355,12 @@ the controller, which reports it as an error. Read `emergency` in `GET /api/stat
 | `POST /api/paths/<name>/move` | Moves to one waypoint: `index` |
 | `POST /api/paths/<name>/rename` | `{"to": "..."}` |
 | `POST /api/paths/<name>/preview`, `/route`, `/configurations` | The path's points, its planned route, and the arm poses it can start with. No motion |
+| `GET /api/plan` | `available`: whether the controller can plan a way round obstacles for this robot |
+| `POST /api/plan` | Starts a search from where the arm stands: `{"target": "Place"}`, `{"pose": [...]}` (base) or `{"joints": [...]}`. Answers 202 with an `id`. No motion |
+| `GET /api/plan/<id>` | `state` (`searching`, `ready`, `failed`, `cancelled`), then `duration`, `moves`, the `path`, and `current`: whether it would run now |
+| `GET /api/plan/<id>/preview` | The joints along the plan, its points and the tool's line. No motion |
+| `POST /api/plan/<id>/run` | Runs it, or answers 409 with why not |
+| `POST /api/plan/<id>/cancel`, `DELETE /api/plan/<id>` | Ends the search; drops the plan |
 
 ### Programs
 
@@ -395,11 +401,11 @@ Debugging, as the VS Code extension does it (chapter [23](../vscode-extension/#d
 
 | Route | |
 |---|---|
-| `POST /api/emergency-stop` | Latches the emergency stop of this robot's controller: its motion and program stop, and its moves are refused until the reset. See below for what it does not cover |
-| `POST /api/reset-emergency` | Resets it. Nothing moves |
+| `POST /api/emergency-stop` | Latches the emergency stop of every robot in the cell: their motion and programs stop, and their moves are refused until the reset. `unconfirmed`, when present, names robots whose stop had not finished within 1 s. See below for what it does not cover |
+| `POST /api/reset-emergency` | Resets it for this robot only. Nothing moves |
 | `GET /api/guarding`, `POST /api/guarding/mode` | The cell's operating mode, `auto` or `manual_reduced`. In manual reduced the tool moves at 250 mm/s at most (chapter [9](../limits/)) |
 
-> **The emergency stop covers the robot's motion, not the cell.** When it is latched, the outputs
+> **The emergency stop covers the robots' motion and programs, not the whole cell.** When it is latched, the outputs
 > with an `on_stop` value take that value and running pulses end. It does not switch the motors
 > off, and it does not stop a RAPID program on an ABB robot controller. While it is latched, the
 > controller still accepts gripper commands, **Motors On** (`POST /api/power`), outputs and the

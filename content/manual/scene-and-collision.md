@@ -10,8 +10,9 @@ obstacle or of another part of itself. Obstacles are boxes in the cell's **scene
 chapter describes the scene, what the checker sees, how to configure it, and what a refusal
 looks like.
 
-The check is made before anything moves. The controller does not find a way around an
-obstacle for the tool: a refused move stays refused until the program changes it. A seven-joint
+The check is made before anything moves. A refused move is not led around the obstacle by itself:
+it stays refused until the program changes it, or asks for a way round
+([chapter 12](../motion/#moves-round-obstacles)). A seven-joint
 arm does swing its elbow clear on Cartesian moves, with the tool's path unchanged (chapter 5,
 "Planning with the spare joint").
 
@@ -82,7 +83,7 @@ No route deletes a file.
 
 ### Setup: editing the cell in the 3D view
 
-**Setup**, in the web GUI's Cell tab and in the extension's Cell Viewer, edits the cell's scene, its
+**Setup**, in the web GUI's Cell tab and in the extension's 3D View, edits the cell's scene, its
 frames and its simulated robots:
 
 - **Boxes**: add, duplicate, delete, drag, turn, type the numbers, rest one on the floor or on
@@ -155,7 +156,9 @@ The steps run on the cell of [chapter 2](../installation/), a simulated `rodot`,
 
 8. Click **Save** and run the program again. It ends with *The arm has passed the post*.
 
-If the post cannot move, add a pose in between that takes the arm over or around it. Adding a robot in
+If the post cannot move, let the controller look for a way round it
+([chapter 12](../motion/#walkthrough-a-way-round-the-post)), or add a pose in between that takes the
+arm over or around it. Adding a robot in
 the same way is in [chapter 4](../projects-and-cells/#adding-a-robot-in-the-3d-view), and Setup in VS
 Code in [chapter 23](../vscode-extension/).
 
@@ -219,7 +222,7 @@ This lets an arm leave a position it was jogged into with checking off.
 |---|---|
 | `enabled` | `false` turns checking off. Default `true`. |
 | `margin` | How close bodies may come, mm. Default: the robot package's own margin (`robot.json` `collision.margin`; 3 for the `rodot` and the `so101`), else 10. `GET /api/collision` gives the margin in use and its `margin_source`: `cell`, `package` or `default`. |
-| `allow` | Pairs of full body names that are never compared, typically the base and the table it is bolted to. |
+| `allow` | Pairs of full body names that are never compared, typically the base and the table or floor it stands on. Without it, a way round obstacles cannot be searched for ([chapter 12](../motion/#moves-round-obstacles)). |
 
 A tool's shape goes with the tool (chapter 7):
 
@@ -369,7 +372,7 @@ checked path: `max_tracking_error_mm` (chapter 10). It is off by default.
 *Show Collision* in the 3D view draws those shapes over the robot, with the pair of the last refusal
 in red. Use it to see why a move was refused, or whether a link's spheres are too large.
 
-The VS Code extension has a *Collision Checking* row in its Robot Status view, with a switch.
+The VS Code extension has a *Collision Checking* row in its Cell view, with a switch.
 
 ## Several robots
 
@@ -382,8 +385,10 @@ attached to a carrier are checked together with the part they hold ([chapter 34]
 
 - **Spheres only.** URDF boxes and cylinders become spheres that contain them, so they read a
   little large. Mesh links need `spheres` in `robot.json`.
-- **No path finding.** A blocked move is refused, not routed around. Only the elbow of a
-  seven-joint arm is moved out of the way.
+- **A move is not routed around by itself.** A blocked move is refused. Only the elbow of a
+  seven-joint arm is moved out of the way. For robots with six joints or more a way round can be asked
+  for: **Plan** in the web GUI ([chapter 22](../web-gui/#planning-a-way-to-a-target)) or
+  `robot.plan_to` in a program ([chapter 12](../motion/#moves-round-obstacles)).
 - **Cost.** The check runs before a motion starts, on the planning thread, never in the motion
   tick. It grows with the number of sphere pairs close to each other: a few hundred spheres cost
   milliseconds per move.

@@ -57,9 +57,10 @@ A program that must know where it is can compare `robot.get_tcp()` with the goal
 
 ### Emergency stop
 
-The emergency stop brakes the arm, ends the robot's program and **latches**: the controller refuses to
-plan or start any motion of this robot, including jogs, saved paths and rides, until it is reset. A
-move over HTTP is answered with status 409:
+The emergency stop covers **every robot of the cell**, whichever robot it is sent to. It brakes each
+arm, ends each robot's program and **latches**: the controller refuses to plan or start any motion,
+including jogs, saved paths and rides, until it is reset. A robot at rest is latched too. A move over
+HTTP is answered with status 409:
 
 ```
 Emergency stop latched: reset it before moving
@@ -68,7 +69,7 @@ Emergency stop latched: reset it before moving
 It also sets the outputs of **every** robot in the cell to their `on_stop` values
 ([chapter 14](../triggers/)).
 
-> **It stops the arm's motion and nothing else.** While it is latched:
+> **It stops the robots' motion and programs, and nothing else.** While it is latched:
 >
 > - **The gripper still opens and closes** on a command over HTTP or MCP. A gripper movement under way is
 >   not stopped. A held part can be dropped, and a hand can be caught.
@@ -77,7 +78,7 @@ It also sets the outputs of **every** robot in the cell to their `on_stop` value
 > - **Outputs can still be set** over HTTP and MCP. An output without `on_stop` keeps its value.
 > - **A program can still be started.** It runs until its first move, which raises `robot.MoveError`.
 >   Gripper and output calls before that move take effect.
-> - **Other machines go on**: the other robots of the cell and their programs, and belts.
+> - **Other machines go on**: belts, and robots of other cells.
 > - **An ABB robot's RAPID program keeps running.** The arm stops because the controller stops moving
 >   the position it sends. What the RAPID program does by itself is not stopped, and RAPID can still be
 >   started over HTTP or from a program.
@@ -85,7 +86,8 @@ It also sets the outputs of **every** robot in the cell to their `on_stop` value
 > Do not reach into the cell on the strength of this stop. Use the robot's own emergency stop, which
 > acts on its safety circuit.
 
-A reset moves nothing. The program does not continue, and has to be started again.
+**Each robot is reset on its own.** A reset clears the robot it is sent to; the others stay latched until
+they are reset too. A reset moves nothing. The program does not continue, and has to be started again.
 
 ## Using them
 

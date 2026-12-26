@@ -93,16 +93,39 @@ The **Paths** tab is beside **Teach** in the **Robot** workspace.
 - **Speed** is in percent. **Corners** chooses **Blended** (`linear`) or **Smooth**.
 - **Start arm pose** is **Nearest** without a configuration and **Chosen** with one.
 
-The 3D view draws the line the tool will follow, with its rounded corners and numbered waypoints. A
+The 3D view draws the line the tool will follow, with its rounded corners and numbered waypoints. The
+small axes at a waypoint show how the tool stands there: X red, Y green, Z blue. A
 path that cannot be planned is drawn dashed, with the waypoint it fails at in red and the reason in
 the panel.
+
+To change where a waypoint is:
+
+1. Click its name in the list, or its number in the 3D view. Its values open in the list, and a handle
+   is on it in the 3D view. The robot does not move.
+2. Drag the handle, or type values ([chapter 22](../web-gui/#robot) describes the handle). The line is
+   planned again as you drag, so it shows the path as it will be. **Run** waits until the change is saved
+   or cancelled.
+3. Press **Save** or **Cancel**. Opening another waypoint asks to save first.
+
+![Waypoint 5 being dragged up: the line follows its new place, and Run is off until the change is saved](../images/paths-drag-point.png)
+
+- A waypoint that names a saved target changes that target. Every waypoint on it moves, and so does
+  every other path and program that uses it.
+- A waypoint with its own pose or joints changes in this path only.
+- When the first waypoint moves, a chosen start arm pose is cleared, because it belonged to the old place.
 
 **Choose…** opens the start configurations of the path in the 3D view as transparent arms. Each has a
 card that says whether the whole path runs from it and how long it takes. The arrow keys move between
 them, **Use** saves the chosen one, and Esc closes the view. The robot does not move meanwhile.
 
+A way that the controller found round an obstacle can be saved as a path too: **Save as path** on the card
+of a planned move ([chapter 22](../web-gui/#planning-a-way-to-a-target)). It begins with a joint move
+to where the arm stood when it was planned. That first move is a plain one, which nothing leads round
+anything.
+
 The VS Code extension has a Paths view with the same functions
-([chapter 23](../vscode-extension/)).
+([chapter 23](../vscode-extension/)). The browser demo has this panel too, with a path to run for
+each robot ([chapter 28](../browser-demo/)).
 
 ### Walkthrough: make and run a path
 
@@ -161,7 +184,7 @@ planned raises `robot.MoveError`. A run from a later waypoint ignores the config
 | `POST /api/paths/<name>/move` | `{"index": 2}`: to one waypoint only |
 | `POST /api/paths/<name>/configurations` | `{"seeds": 64, "max": 12}`: start configurations, each with whether the path runs from it (`ok`, `error`) and its `duration` in seconds. Nothing moves |
 | `POST /api/paths/<name>/preview` | `{"frames": 200}`: the joints along the path, `frame_step` seconds apart. Nothing moves |
-| `POST /api/paths/<name>/route` | `{"frames": 300}`: the line the tool follows, in mm in the base. Nothing moves |
+| `POST /api/paths/<name>/route` | `{"frames": 300}`: the line the tool follows, in mm in the base. Nothing moves. With `"path": {...}`, that path is planned instead of the saved one, and is not saved |
 
 ```powershell
 $base = "http://127.0.0.1:8080"

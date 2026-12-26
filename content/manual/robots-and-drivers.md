@@ -76,7 +76,7 @@ supports or approves of its use with Actuate.
 
 | `io` type | For | Notes |
 |---|---|---|
-| `ethernet_ip` | A PLC that scans the controller as an EtherNet/IP adapter | One per cell. Tested with simulated devices only |
+| `ethernet_ip` | A PLC that scans the controller as an EtherNet/IP adapter | One per cell. Not on macOS. Tested with simulated devices only |
 | `ethercat` | EtherCAT devices on a network adapter of their own | Needs Npcap on Windows. Tested with simulated devices only |
 | `rws` | Signals of an ABB robot controller with RWS 1.0 (IRC5) | Also provides the `abb` module, which has been used on an IRC5. Input and output points have been tested with simulated devices only |
 | `sim` | Simulated points | |

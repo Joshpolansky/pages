@@ -51,7 +51,7 @@ for its settings. Connecting by address, browsing and editing work.
 ### Connecting to another controller
 
 **Actuate: Connect to Controller...** asks for an address such as `http://192.0.2.20:8080`.
-**Actuate: Add Remote Controller...** saves one under *Remote controllers* in the Cells view. For
+**Actuate: Add Remote Controller...** saves one under *Setup*, *Remote controllers* in the Cell view. For
 the second robot of a cell, use that robot's port. The next time the project is opened, the
 extension returns to the last remote controller instead of starting its own.
 
@@ -61,18 +61,34 @@ The Actuate icon in the activity bar opens these views.
 
 | View | |
 |---|---|
-| **Cells** | The cells of the project, each with its robot and mode. The open one has rows for its robot, its hardware and the controller. Clicking another cell changes to it |
-| **Targets** | The saved targets: the robot's own, the project's and the package's read-only defaults. Move to one, teach it again, rename, copy, delete, insert it into the program, or choose the arm pose |
-| **Paths** | The saved paths and their waypoints: run a path, or run it from a waypoint, add the present position, set the move and the rounding (chapter [13](../paths/)) |
+| **Cell** | The cell in use; click it to work in another. Below it its robots and what each does: click one to work with it (while the one you work with moves, a click stops it), the speed, and the motors, the gripper, collision checking and an ABB robot controller, each where the cell has it. **Setup** has the robot, the hardware and the controller. **Open Jog** and **Open 3D View** are in its title |
+| **Programs** | The cell's programs, the examples first, then the other robots' and the shared ones. Click one to open it; its keys run or debug it. A program in a robot's own folder runs on that robot |
+| **Targets** | The saved targets: the robot's own, the project's and the package's read-only defaults. Move to one, or **Plan Move** to it round what is in the way (below), teach it again, rename, copy, delete, insert it into the program, choose the arm pose, or drag it to another place (**Edit in 3D View**; nothing is written until **Save**) |
+| **Paths** | The saved paths and their waypoints: run a path, or run it from a waypoint, add the present position, drag a waypoint in the 3D view, set the move and the rounding (chapter [13](../paths/)). The path you click is drawn in the 3D view |
 | **Variables** | The user variables (chapter [18](../user-data/)) |
-| **Robot Status** | Joints, TCP and motion. Also the motors, collision checking, the gripper and an ABB robot controller, each where the cell has it |
-| **Jog** | The jog controls, and moving to typed values while a button is held (chapter [11](../jogging/)) |
-| **Redundancy** | The rule for the spare joint of a seven-joint arm (chapter [5](../robot-packages/)) |
 
-Further panels open from the Command Palette: **Open Robot Viewer** (the 3D view), **Open Cell
-Viewer**, **Set Up Cell**, **Open Kinematics** (charts), **Open Trajectory Debug** (the planned
-path) and **Open Python Console**. They show the same things as the web GUI's panels (chapter
+Further panels open from the Command Palette: **Open 3D View** (every robot of the cell, one of them worked with: click another to change; **Show** picks what is drawn), **Open Jog** (the same with its Jog drawer open: the jog
+controls, moving to typed values while a button is held (chapter [11](../jogging/)), and on a
+seven-joint arm the elbow (chapter [5](../robot-packages/))), **Show Cell in
+3D View** (what the robots share, beside the scene), **Set Up Cell**, **Open Motion** (a tab beside Output: charts of the last five
+motions, and under **Now** the move being made, which on a simulated robot can be paused and stepped
+through), **Open Controller Settings** (motion limits, planner, data logging and server; also the gear
+of **Setup**) and **Open Python Console**. They show the same things as the web GUI's panels (chapter
 [22](../web-gui/)).
+
+### Planning a way to a target
+
+**Move To** goes straight to a target. When something is in the way it is refused: a message names what
+blocks and offers **Find a Way**. **Plan Move**, beside it on the target's row, and **Plan** on the chosen
+target's box in the 3D view look for a way round without trying the move first.
+
+1. The 3D view shows the search, then the way that was found: a green arm moves along it. Nothing has moved yet.
+2. **Run** moves the robot along it. **Save as path** keeps it as a saved path.
+
+![The 3D view with a planned way over a wall: numbered points, the green arm above the wall, and the card Found a way with Run, Pause, Save as path and Discard](../images/vscode-plan-target.png)
+
+Chapter [22](../web-gui/#planning-a-way-to-a-target) says what the card can show and what the planner does
+not know. A robot with fewer than six joints cannot plan, and has no Plan buttons.
 
 The status bar shows, from the left: the cell and its mode, the controller process while it starts
 or has failed, the emergency stop, the hardware and whether it follows, the motion and the running
@@ -138,7 +154,7 @@ With real hardware:
 ## Emergency stop
 
 The status bar's emergency stop item, or `Ctrl+Alt+Space` while connected, latches the
-controller's emergency stop: the motion stops, queued motion is dropped and the program is
+emergency stop of every robot of the cell: the motion stops, queued motion is dropped and the program is
 stopped. Every move is refused until **Actuate: Reset Emergency Stop**. The motors stay on, and
 other devices still take commands: chapter
 [26](../http-api/#emergency-stop-and-operating-mode) lists what the stop does not cover.
@@ -187,7 +203,7 @@ All commands are in the Command Palette under **Actuate:**.
 
 - **One cell at a time.** The virtual controller of the cell you leave stops, and one for the cell
   you choose starts.
-- **Jogging** stops when the Jog view loses the focus. When the connection is lost, the controller
+- **Jogging** stops when the 3D view loses the focus. When the connection is lost, the controller
   stops the jog (chapter [26](../http-api/#jogging)).
 - **No confirmation in simulation**, and none for programs on real hardware once they run.
 - **Python programs only.** JavaScript programs run in the web GUI.
@@ -225,12 +241,12 @@ controller: use **Run Program**.
 4. Press **Open** in the message *Created project first-cell*, and trust the folder if VS Code
    asks. The extension starts the virtual controller on the project. In the status bar,
    *first-cell (sim)* shows that it is connected and that the robot is simulated.
-5. Click the Actuate icon in the activity bar. The **Cells** view lists the open cell with its
-   robot, its hardware (*Simulation*) and its controller.
-6. Run **Actuate: Open Robot Viewer** from the Command Palette. Look at the bottom left of the
-   3D view: it shows the present joint angles in degrees and the position of the tool in mm.
+5. Click the Actuate icon in the activity bar. The **Cell** view shows the open cell and its
+   robot. Its hardware (*Simulation*) and its controller are under **Setup**.
+6. Run **Actuate: Open 3D View** from the Command Palette. The bottom left of the
+   view shows the position of the tool in mm; **Jog** opens the joint angles beside it.
 
-   ![The Actuate view with the cell first-cell and its Targets, beside the Robot Viewer with the
+   ![The Actuate view with the cell first-cell and its Targets, beside the 3D View with the
    IRB 1200. The status bar shows first-cell (sim), E-Stop, Idle and
    100%](../images/vscode-open.png)
 
@@ -241,12 +257,12 @@ key is off, so that the viewer does not draw the points of the open program.
 
 1. In the **Targets** view, open **Defaults**. These are the targets that come with the robot.
    Right-click **Ready** and choose **Move To (Joint)**. The robot moves.
-2. Open the **Jog** view and choose **Cartesian** and **Continuous**. The frame is **Base**.
+2. Press **Jog** in the 3D view and choose **Cartesian** and **Continuous**. The frame is **Base**.
 3. Hold **+** beside **Y** until Y is about 300 mm, then hold **−** beside **Z** until Z is about
    400 mm. The robot moves while the key is held. Look at the green trace in the viewer, which is
    the way the tool has taken, and at *Moving* in the status bar.
 
-   ![The Jog view in Cartesian mode with the minus key of Z pressed, and the robot in the viewer
+   ![The jog controls in Cartesian mode with the minus key of Z pressed, and the robot in the viewer
    with a green trace behind its flange](../images/vscode-jog.png)
 
 4. Point at the title of the **Targets** view and press **+** (*Teach New Target*). Enter the name
@@ -289,7 +305,7 @@ key is off, so that the viewer does not draw the points of the open program.
    robot.move_to_target("Ready")
    ```
 
-2. To see the program and the robot side by side, click the tab of the Robot Viewer and run
+2. To see the program and the robot side by side, click the tab of the 3D View and run
    **View: Move Editor into Next Group** from the Command Palette, or drag the tab to the right
    edge.
 3. Press **Run Program**, the second run key in the editor's title bar. The robot moves, and the
@@ -364,7 +380,7 @@ A path is a list of waypoints that runs without a program (chapter [13](../paths
 
 ### 6. Place a table in the cell
 
-1. Move the robot to **Ready**, and run **Actuate: Open Cell Viewer**.
+1. Move the robot to **Ready**, and run **Actuate: Show Cell in 3D View**.
 2. Press **Setup**, then **Add box**. A box appears with handles to drag it, and its values beside
    the view.
 3. Enter the values of a table under the part:
@@ -377,12 +393,12 @@ A path is a list of waypoints that runs without a program (chapter [13](../paths
    Set **Name** to `table`, and press **On the floor**, which sets the height of the centre to
    125 mm. **Collision: Checked** means that the robot keeps clear of the box.
 
-   ![The Cell Viewer in Setup with the box table beside the robot, and its name, size, centre,
+   ![The 3D View in Setup with the box table beside the robot, and its name, size, centre,
    frame, colour and collision fields](../images/vscode-cell-setup.png)
 
 4. Press **Save**. The message *Saved. The controller uses it now.* appears at the bottom. The box
    is written to `"scene"` in `cell.json` (chapter [8](../scene-and-collision/)).
-5. Press **Leave Setup**, then **Collision** above the view. The light blue spheres are the shape
+5. Press **Leave Setup**, then **Show**, **Collision** in the view. The light blue spheres are the shape
    of the arm for the collision check, and the outlined box is the table's. The controller compares
    these, not the drawn models.
 
@@ -408,12 +424,14 @@ The top of the table is at 250 mm, and `Part` was taught at about 240 mm: inside
    (`scene/table`), the distance it must keep (10 mm), how far along the move this happens, and the
    line of the program.
 2. Decide what is wrong: the target, the way to it, or the cell. Here it is the target, which is
-   too low. If the table were in the wrong place, you would correct it in **Setup**.
-3. In the **Jog** view, choose **Cartesian** and **Step**, and a step of **10** mm. Press **−**
+   too low. If the table were in the wrong place, you would correct it in **Setup**. If the target were
+   right and only the way to it blocked, **Plan Move** would look for a way round
+   ([above](#planning-a-way-to-a-target)).
+3. In the **Jog** drawer, choose **Cartesian** and **Step**, and a step of **10** mm. Press **−**
    beside **Z** until the robot goes no further. Jogging is checked in the same way, and stops
    before the table, in this example at 279.8 mm.
 
-   ![The Jog view in Step mode with a step of 10 and Z at 279.80 mm, and the robot just above the
+   ![The jog controls in Step mode with a step of 10 and Z at 279.80 mm, and the robot just above the
    table](../images/vscode-refused-jog.png)
 
 4. Press **+** beside **Z** once, for some room.

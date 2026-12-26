@@ -218,7 +218,7 @@ set to `"reserve"`.
 
 *Clearance* is the distance between the closest bodies of the two robots that are compared. In this
 cell these are near the shoulders, which is why it stays at 85 mm.
-[Chapter 23](../vscode-extension/) describes the Cell Viewer in VS Code, which shows the same.
+[Chapter 23](../vscode-extension/) describes the 3D View in VS Code, which shows the same.
 
 ## Choosing between them
 

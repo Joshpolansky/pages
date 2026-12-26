@@ -148,7 +148,7 @@ The pictures show a simulated `rodot`, in the cell that [chapter 2](../installat
 
 - The phone page has joint, base, tool and other frames, and opens at 25 % speed
   ([chapter 24](../phone-page/)).
-- The VS Code extension has a Jog view ([chapter 23](../vscode-extension/)).
+- The VS Code extension has a Jog drawer in its 3D view ([chapter 23](../vscode-extension/)).
 - There is no jog call in Python: a program moves with the calls of [chapter 12](../motion/).
 - The MCP server has no jog tool ([chapter 27](../mcp-server/)).
 

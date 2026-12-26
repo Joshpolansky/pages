@@ -55,8 +55,8 @@ What the demo does not do:
 - **No hardware.** No driver, serial port or network device can be reached.
 - **No HTTP, WebSocket or MCP access.** Other clients (the extension, the phone page, the
   Stream Deck) cannot connect to it.
-- **Storage is the browser's.** Programs, targets and settings are kept in the browser's
-  local storage only. *Settings > Backup > Reset* starts over.
+- **Storage is the browser's.** Programs, targets, paths and settings are kept in the
+  browser's local storage only. *Settings > Backup > Reset* starts over.
 
 [Chapter 28](../browser-demo/) describes the demo in full. Python programs, real robots,
 cells of your own and the other clients need the controller itself.
@@ -280,9 +280,9 @@ Then do one of these:
 - **Run the command Actuate: Open Example Project** to copy the extension's example project to a folder
   of your choice, then open that folder.
 - **Connect to a running controller** by URL, such as `http://localhost:8080`, from the
-  *Remote controllers* row of the extension's *Cells* view.
+  *Remote controllers* row under *Setup* in the extension's *Cell* view.
 
 Open `programs\first_move.py` and press **Run Program** in the editor's title bar, or F5 to
 run it in the debugger. Output goes to the *Actuate Program* output. The extension's other
-views (targets, variables, robot status, jogging, the 3D robot viewer) are described in
+views (programs, targets, variables, the 3D robot viewer with jogging) are described in
 [chapter 23](../vscode-extension/).

@@ -17,7 +17,7 @@ controller (chapter [2](../installation/)).
 The planner, the inverse kinematics, the limits and the collision check are the controller's own
 code, compiled to WebAssembly. The page plays the planned motion in the 3D view. Programs are
 JavaScript and run in the page. After the page has loaded, nothing is sent to a server: programs,
-targets and settings are kept in the browser's local storage.
+targets, paths and settings are kept in the browser's local storage.
 
 ## Use
 
@@ -25,7 +25,7 @@ The page opens with a choice of examples the first time. **Examples** in the top
 again. Choose one, then press **Run**.
 
 The list at the left of the top bar changes the robot or the cell. Changing it loads the page
-again. Each entry keeps its own programs, targets and settings, and has an address of its own:
+again. Each entry keeps its own programs, targets, paths and settings, and has an address of its own:
 
 | Entry | Address | |
 |---|---|---|
@@ -63,6 +63,8 @@ The list may contain further robots. The rest of the page is the web GUI, descri
 | Joint, linear and blended moves, splines, waypoints | Yes |
 | Jogging in joints, in the base and in the tool frame | Yes |
 | Saving targets, user variables | Yes, in the browser |
+| Saved paths ([chapter 13](../paths/)) | Yes, in the browser. Each robot comes with one to run. In a cell with several robots, for the first robot only. A program cannot run one |
+| Planning a way round obstacles ([chapter 22](../web-gui/#planning-a-way-to-a-target)) | Yes, for robots with six joints or more. The simulation stands still while it searches, for up to about two seconds; **Cancel** has no effect during that time |
 | Limits and corner rounding (*Settings > Motion limits*) | Yes. **Reset to defaults** restores them |
 | Collision check with the robot itself and a scene the package brings | Yes |
 | Charts of the last motions | Yes |
@@ -70,7 +72,6 @@ The list may contain further robots. The rest of the page is the web GUI, descri
 | Several robots, belts, carriers | Only in the two cells listed above |
 | Python programs, the Python console, debugging | No. Programs are JavaScript |
 | Program preview, last-run records | No |
-| Saved paths | No |
 | The **Cell** workspace, **Setup**, making or changing a cell | No |
 | Hardware, cameras, inputs and outputs | No |
 | HTTP, WebSocket and MCP, and with them the VS Code extension, the phone page and the Stream Deck | No |
@@ -100,6 +101,14 @@ Only part of the Python module exists in the demo. **Commands** in the Program w
 commands and shows how each is written. There is no `import`, no file access and none of Python's
 libraries. The `cell` object, `robot.track` and `robot.gripper` exist only in the two cells.
 
+`robot.plan_to` finds a way round what is in the scene, as in Python. `plan.run()` needs its own `await`:
+
+```javascript
+const plan = await robot.plan_to("Right Stand");      // or robot.joints([...]), robot.tcp([...])
+robot.log(`${plan.moves} moves, ${plan.seconds} s`);
+await plan.run();
+```
+
 A demo program does not run on the controller. Moving one to Python means rewriting it, although
 its robot calls stay mostly the same. The web GUI of a controller can run `.js` files, in the
 page, against that controller.
@@ -117,8 +126,8 @@ A lesson is a cell whose program does not work, for you to put right. There are 
 The refusal is the controller's own (chapter [8](../scene-and-collision/)). The panel at the
 left shows the goal and says after each run whether it passed. **Hint** gives hints one at a time,
 and **Show solution** explains a solution, which can then be loaded. The check looks at what the
-arm did, so any change that works passes. **Reset** puts the program, targets, variables, settings
-and robot back as they were.
+arm did, so any change that works passes. **Reset** puts the program, targets, paths, variables,
+settings and robot back as they were.
 
 The lessons are for the browser demo only, not for the web GUI of a controller.
 
@@ -150,8 +159,8 @@ The lessons are for the browser demo only, not for the web GUI of a controller.
 Everything is kept in this browser, on this computer, for this address. It is lost when the
 browser's site data is cleared, and is not kept in a private window.
 
-- *Settings > Backup > Export* writes settings, waypoints, targets, programs and variables to a
-  file. *Import* reads one.
+- *Settings > Backup > Export* writes settings, waypoints, targets, paths, programs and
+  variables to a file. *Import* reads one.
 - *Settings > Backup > Reset* deletes what the browser keeps for the demo and restores the
   examples.
 

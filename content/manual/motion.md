@@ -64,7 +64,8 @@ the way ([below](#planning-the-spare-joint)).
 ## Targets
 
 A target is a named place, saved by a client or in a targets file
-([chapter 4](../projects-and-cells/)). It holds joint values or a pose.
+([chapter 4](../projects-and-cells/)). It holds joint values or a pose. The web GUI edits one by its numbers or by dragging it in the 3D
+view ([chapter 22](../web-gui/#robot)).
 
 ```python
 import robot
@@ -181,15 +182,25 @@ far the tool stays from the corner. `robot.set_blend(mm)` sets it for later wayp
 for one. Without either, it is `roundRadius` of `dynamics.json` ([chapter 9](../limits/)). At a
 blend of 0 the robot stops at the waypoint; in spline mode it ends the curve there.
 
-Measured on the simulated `rodot` on a 60 × 80 mm rectangle:
+A corner between two linear moves is rounded up to a turn of 175°. A sharper one, or a move straight
+back, stops at the waypoint. If a joint move is part of the corner, the limit is 150° or less. A tool
+that must touch a point and then leave it needs `blend=0` on that waypoint: a rounded corner passes
+it by up to half the blend. The same goes for an output or a gripper set at such a waypoint: at a
+rounded corner it fires as the arm passes, up to half the blend away and with the arm moving. Use
+`blend=0` where it must happen at the point.
+
+Where a rounded corner cannot be planned, for example next to a singular wrist, the arm stops at the
+waypoint instead.
+
+Measured on the simulated `rodot` on a 60 × 80 mm rectangle, sent as one batch from rest at a corner:
 
 | Mode and blend | Nearest to a 90° corner | Time around |
 |---|---|---|
-| `linear`, 0 mm | 0 mm | 3.65 s |
-| `linear`, 10 mm | 3.5 mm | 3.36 s |
-| `linear`, 20 mm | 7.1 mm | 3.00 s |
-| `smooth`, 10 mm | 3.5 mm | 3.12 s |
-| `spline` | 0 mm | 2.85 s |
+| `linear`, 0 mm | 0 mm | 3.67 s |
+| `linear`, 10 mm | 3.5 mm | 3.07 s |
+| `linear`, 20 mm | 7.1 mm | 2.77 s |
+| `smooth`, 10 mm | 3.5 mm | 3.02 s |
+| `spline` | 0 mm | 3.10 s |
 
 A spline passes through the waypoints but leaves the straight lines between them.
 
@@ -324,6 +335,133 @@ A tool that is symmetric about an axis, such as a round nozzle, works at any ang
 is a freedom like the spare joint, and the same search could use it on a six-joint arm to stay clear of
 joint limits. Until then such a tool is moved to the orientation the program gives. Not settled: how a
 tool or a single move states its free axis, and what a seven-joint arm does with both freedoms.
+
+## Moves round obstacles
+
+A joint or linear move goes straight to its goal and is refused when something is in the way
+([chapter 8](../scene-and-collision/)). `robot.plan_to` looks for a way round instead, from where the
+arm stands. It is for robots with six joints or more.
+
+```python
+plan = robot.plan_to("Place")                               # a saved target
+plan = robot.plan_to(robot.joints([0, -30, 60, 0, 45, 0]))  # or joints
+plan = robot.plan_to(robot.tcp([450, 250, 150, 180, 0, 0])) # or a tool pose; frame=... for another frame
+```
+
+The search takes from some hundredths of a second to about ten seconds, with the arm at rest. It tries
+the plain move as well, and takes it when it is clear and no slower than what it found. The way is made
+of linear and joint moves with rounded corners. The tool therefore does not keep to a line on the way,
+but it ends exactly at the goal.
+
+Nothing moves until the plan is run:
+
+| | |
+|---|---|
+| `plan.run()`, `plan.run_async()` | Runs the plan, and waits for its end or returns at once |
+| `plan.seconds`, `plan.moves` | How long it takes, without the operator's override, and its number of moves. 0 moves: the arm is there already |
+| `plan.save(name, overwrite=False)` | Keeps it as a saved path ([chapter 13](../paths/)) |
+
+> **Only the scene and the cell's other robots are avoided.** What is not modelled does not exist for the
+> search: an object, a cable, a tool or a held part without a shape. With no floor in the scene, the way may go below the robot. It may pass as near to things as
+> the collision margin, so a scene that is off by more than that is a collision. On a real robot, look at
+> the way before it runs: **Plan** in the web GUI shows it
+> ([chapter 22](../web-gui/#planning-a-way-to-a-target)).
+
+> **A floor under the robot must be allowed to touch the base.** Otherwise a search ends with `the goal is
+> blocked: rodot/base_link meets scene/floor`, although ordinary moves run. Name the pair in `cell.json`
+> ([chapter 8](../scene-and-collision/#in-the-cell)): `"collision": { "allow": [["rodot/base_link",
+> "scene/floor"]] }`.
+
+In VS Code, a program can plan each move when it is needed, so that it follows a cell that changes:
+
+![A program that loops over two stands with robot.plan_to, plan.seconds, plan.moves and plan.run, its output, and the arm on its way over a wall between the stands](../images/vscode-plan-program.png)
+
+### Walkthrough: a way round the post
+
+This continues the example of [chapter 8](../scene-and-collision/#example-a-post-in-the-way), with
+the post at its first place: X 130, Y 120. The straight joint move past it is refused.
+
+1. In the **Program** workspace, make the program `round_the_post.py`:
+
+   ```python
+   import robot
+
+   LEFT = robot.joints([90, -20, 50, 0, -30, 0])
+   RIGHT = robot.joints([0, -20, 50, 0, -30, 0])
+
+   # A pen from the flange to the tool point
+   robot.hold(box=[50, 10, 10], at=[-25, 0, 0, 0, 0, 0])
+
+   robot.plan_to(RIGHT).run()   # to the start
+   there = robot.plan_to(LEFT)
+   print(there.moves, "moves,", round(there.seconds, 1), "s")
+   there.run()
+   robot.plan_to(RIGHT).run()
+   ```
+
+2. Press **Run**. The arm goes to the start, round the post and back. **Output** shows the plan:
+
+   ```
+   2 moves, 2.1 s
+   ```
+
+   ![The arm back at the start, the green traces of the tool point past the top of the post, and "2 moves, 2.1 s" under Output](../images/motion-plan-post.png)
+
+3. In **Setup**, set the post's **Centre** to X 220, Y 200, save, and run the program again. It plans for
+   the scene as it now is. The straight move is clear, and **Output** shows `1 moves, 1.7 s`.
+
+`robot.hold` tells the check what the arm carries. This cell gives the `rodot` no tool shape, so without
+that line only the arm's links keep clear, and the tool point may pass through the post. A cell whose
+tool has a shape ([chapter 8](../scene-and-collision/#in-the-cell)) needs no such line.
+
+The first move is planned too. After a run that was stopped on the far side of the post, a plain move to
+the start would be refused.
+
+### Running a plan again
+
+A plan can be kept in a variable and run as often as the arm stands where the plan starts. Two plans, one
+for each way, make a cycle that searches only once:
+
+```python
+robot.plan_to(RIGHT).run()
+there = robot.plan_to(LEFT)
+there.run()
+back = robot.plan_to(RIGHT)
+back.run()
+for i in range(3):
+    there.run()
+    back.run()
+```
+
+Each run is checked again:
+
+| Since it was planned | `plan.run()` |
+|---|---|
+| The arm is somewhere else | `MoveError`: `the arm is not where the path was planned from` |
+| The scene, the held part or the place of another robot changed | Runs if the same way is still clear, else `MoveError` |
+| Another tool is active, or a speed, acceleration or jerk limit was lowered | `MoveError` |
+| The target was taught again, or its frame moved | Runs, to where the target was. Plan again to go to the new place |
+
+A plan goes with the program. A saved one is an ordinary path: it begins with a plain joint move to
+where the plan starts, which is refused when something is in the way of it.
+
+### When there is no plan
+
+`robot.plan_to` raises `robot.MoveError` with the reason, and nothing moves:
+
+| Message | Meaning |
+|---|---|
+| `the goal is blocked: rodot/link_6 meets scene/post` | The arm would be too close to something at the goal itself. The goal is never changed: go to a point clear of it, then on with a plain move |
+| `no way round found: …` | The search found none, with what the first try met. There may still be one: add a pose in between |
+| `gave up looking: …` | The search reached its limit before it found one. Go part of the way first, or make the room wider |
+| `robot right is moving: …` | The cell's other robots must be at rest while a way is looked for |
+| `collision checking is off, so there is nothing to go round` | Switch the check on ([chapter 8](../scene-and-collision/)) |
+
+It is also refused while the robot is attached to a carrier or follows a belt, and while waypoints wait
+for `robot.run_waypoints()`.
+
+The routes are under `/api/plan` ([chapter 26](../http-api/#targets-and-paths)), and the browser demo has
+`robot.plan_to` too ([chapter 28](../browser-demo/)).
 
 ## Errors
 

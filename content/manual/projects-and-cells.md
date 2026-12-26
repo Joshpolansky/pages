@@ -367,7 +367,7 @@ The new entry in `cell.json`:
 
 Adding boxes to a cell and testing moves against them is in
 [chapter 8](../scene-and-collision/#example-a-post-in-the-way). VS Code has the same Setup in its
-Cell Viewer ([chapter 23](../vscode-extension/)).
+3D View ([chapter 23](../vscode-extension/)).
 
 ### Ports
 
