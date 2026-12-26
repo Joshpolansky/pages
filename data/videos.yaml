@@ -13,7 +13,7 @@
     - { key: motion-quality, title: Motion quality, text: "Corners, curves, and how the joints follow them.", length: "0:43", youtube: "BVIvlEC33T4" }
     - { key: collision-checking, title: Collision checking, text: Every move is checked before it starts., length: "0:36", youtube: "APb12naUXcg" }
     - { key: redundancy, title: Seven joints, text: The elbow moves while the tool holds still., length: "0:57", youtube: "igEb64hT0y0" }
-    - { key: safety-diagnostics, title: Safety and diagnostics, text: "Stops, limits and what the arm is doing.", length: "0:38", youtube: "" }
+    - { key: safety-diagnostics, title: Safety and diagnostics, text: "Stops, limits and what the arm is doing.", length: "0:38", youtube: "ATsjPipdczQ" }
 - group: Work together
   videos:
     - { key: conveyor, title: Conveyor picking, text: Pick from a moving belt without stopping it., length: "0:52", youtube: "RHQ14YcCsxQ" }
