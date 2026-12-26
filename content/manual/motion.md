@@ -374,7 +374,7 @@ Nothing moves until the plan is run:
 
 In VS Code, a program can plan each move when it is needed, so that it follows a cell that changes:
 
-![A program that loops over two stands with robot.plan_to, plan.seconds, plan.moves and plan.run, its output, and the arm on its way over a wall between the stands](../images/vscode-plan-program.png)
+![A program that goes to a machine and back to a rack with robot.plan_to, plan.seconds, plan.moves and plan.run, its output, and the arm on its way over a beam between them](../images/vscode-plan-program.png)
 
 ### Walkthrough: a way round the post
 

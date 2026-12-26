@@ -85,7 +85,7 @@ target's box in the 3D view look for a way round without trying the move first.
 1. The 3D view shows the search, then the way that was found: a green arm moves along it. Nothing has moved yet.
 2. **Run** moves the robot along it. **Save as path** keeps it as a saved path.
 
-![The 3D view with a planned way over a wall: numbered points, the green arm above the wall, and the card Found a way with Run, Pause, Save as path and Discard](../images/vscode-plan-target.png)
+![The 3D view with a planned way from a machine over a beam to a rack: numbered points, the green arm above the beam, and the card Found a way with Run, Pause, Save as path and Discard](../images/vscode-plan-target.png)
 
 Chapter [22](../web-gui/#planning-a-way-to-a-target) says what the card can show and what the planner does
 not know. A robot with fewer than six joints cannot plan, and has no Plan buttons.
