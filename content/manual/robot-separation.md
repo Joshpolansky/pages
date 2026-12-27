@@ -124,6 +124,10 @@ switched on for the whole cell:
 "monitor": { "admission": "reserve", "reserve_timeout": 30 }
 ```
 
+**A robot without collision checks holds no space** (the `delta` package, [chapter 5](../robot-packages/)): the
+others do not wait for the space it is in, and it does not wait for theirs. The log warns when the cell starts,
+and the *Cell* view says which pairs are not watched.
+
 A program needs no change. `robot.move_to_joints` and the other moves return later when they had
 to wait.
 

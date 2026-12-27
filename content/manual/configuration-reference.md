@@ -382,6 +382,7 @@ User frames, [chapter 6](../frames/).
 | `axes.<axis>.maxJerk` | number, deg/s³ or mm/s³ | 0 (no limit) | |
 | `axes.<axis>.maxSegmentDistance` | number, degrees or mm | 0 (no limit) | The longest segment of a path on this axis |
 | `axes.<axis>.maxTorque` | number, N·m or N | 0 (no limit) | Joints only. Reported, not planned with |
+| `axes.M1` … `axes.M8` | object | — | A motor, on a robot with a `coupling` only: `maxVelocity`, `maxAcceleration`, `maxJerk`. 0 or absent: no limit (chapter 9) |
 | `axes.<axis>.shaping` | object | the top level's | Joints only |
 | `shaping.type` | `"none"`, `"zvd"` | `"none"` | |
 | `shaping.hz` | number, Hz | 0 | The mode's natural frequency |
@@ -457,18 +458,22 @@ The remaining keys apply to a controller started **without** `--project`. A cell
 |---|---|---|---|
 | `id` | string | required | The package's id: the name of its folder |
 | `name`, `vendor`, `package_version`, `description` | string | — | Shown in the clients |
-| `axes.count` | integer, at least 1 | required | Moving joints of the URDF |
+| `axes.count` | integer, at least 1 | required | The robot's moving joints |
 | `axes.names` | list of strings | required | Their names, base to tool |
 | `axes.units` | list of `"deg"`, `"mm"` | `"deg"` | |
 | `locked_joints` | list of strings | — | Joints that stay at `home` |
 | `home` | list, degrees or mm | required | One value per axis |
-| `urdf` | string | required | |
+| `urdf` | string | required, or `kinematics` | |
+| `kinematics` | object | — | The robot's model in place of `urdf`: `type` (`"delta"`), `base_radius`, `arm`, `platform_radius`, `rod` (mm, required), `arm_limits`, `max_ball_angle`, `turn_axis`, `turn_limits` (degrees, optional). See chapter 5 |
 | `tool_link` | string | `"tool0"` | The link that is the flange |
 | `default_speed` | number, above 0 to 1 | — | The speed override when the robot is loaded |
 | `dynamics`, `targets`, `programs` | string | `"dynamics.json"`, `"targets.json"`, `"programs"` | Files and folder in the package |
-| `visual` | string or object | required | The 3D model: a file name, or `file`, `kind` (`"glb"`, `"procedural"`) and `label` |
+| `visual` | string or object | required with `urdf` | The 3D model: a file name, or `file`, `kind` (`"glb"`, `"procedural"`) and `label` |
 | `visual_alternates` | list | — | Other models, as `visual` |
+| `coupling.matrix` | list of lists of numbers | — | A row per motor, a column per moving joint: how the motors turn with the joints (chapter 5) |
+| `coupling.offset` | list of numbers | zeros | The motors' values when every joint is 0 |
 | `orientation.free` | `"heading"`, `"roll"` or object | — | For fewer than six joints: the rotation the arm gives up. As an object: `axis` (`[x, y, z]`) and `frame` (`"base"` or `"tool"`, default `"base"`) |
+| `orientation.only` | `"heading"` | — | For four or five joints: the one rotation the robot can give its tool. Of others it does the nearest. Not together with the other keys |
 | `orientation.near_axis` | number, degrees, 0–90 | 10 | Nearer to the axis than this, the nearest orientation is taken |
 | `orientation.tilted` | number, degrees, 0–90 | 30 | From this angle on the rotation is free |
 | `collision.margin` | number, mm | 10 | The margin when the cell sets none |

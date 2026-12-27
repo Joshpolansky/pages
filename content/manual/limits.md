@@ -55,7 +55,7 @@ used; with neither, only the URDF's limits apply.
 | A joint target is added | A target past a limit is an error at once. The batch it belongs to is refused whole when it is run. |
 | A path is planned | Every move of the path (joint, linear, blend, spline) is checked before anything moves. A path that crosses a limit is refused. |
 | A move is added while the robot moves | The extended path is checked before it replaces the running one. A move that crosses a limit is refused and dropped; the running motion carries on to its own end. |
-| A jog | A continuous jog toward a limit comes to rest at it, without an error. |
+| A jog | A continuous jog toward a limit comes to rest at it, without an error. Along X, Y or Z it ends 2 mm short of the end of the reach. |
 | A dry run (MCP `check_path`) | The same check. |
 
 The error names the joint, the value, the limit and where:
@@ -89,7 +89,11 @@ leave again.
 - A linear move that would need a joint past its **mechanical** limit is refused by inverse
   kinematics first, with "no IK solution N % of the way along the move", which does not name the
   joint. A software limit on the same path is named.
-- A jog keeps the tool above the base plane (TCP z above 0). This floor is fixed.
+- A linear move on which a joint would have to jump, because the arm passes through a
+  singularity, is refused before it starts: "J1 jumps from -64.1 to -0.9 deg, 2% of the way along
+  the move".
+- The base plane is not a limit: a jog, like a move, may take the tool below it. Only collision
+  checking stops the arm at a floor or a table, and only if the cell has it as an object.
 - A jog on a side of a joint that has no limit at all is bounded at 180°.
 - The browser demo checks limits but has no `/api/limits` routes and reads no `limits.json`.
 
@@ -125,7 +129,7 @@ package's.
 ### Axes
 
 `axes` holds limits by axis name. `J1` to `J8` are the joints in order; `CART` is the tool's
-point.
+point. `M1` to `M8` are motors, on a robot with a `coupling` (below).
 
 | Field | Joint (`J1` ...) | Tool (`CART`) |
 |---|---|---|
@@ -144,6 +148,28 @@ tool's point is the active tool's (chapter 7).
 
 `axes` also accepts the names `INTERP`, `Rad`, `X`, `Y`, `Z`, `R1`, `R2` and `R3`, which the
 bundled packages carry. Their use is not described in this manual; keep the package's values.
+
+### Motor limits
+
+On an arm with a parallelogram, one motor turns with two joints. Its robot package says so (`coupling`,
+[chapter 5](../robot-packages/)), and `dynamics.json` can then hold limits of the motor beside those of the joints:
+
+```json
+"M3": { "maxVelocity": 80, "maxAcceleration": 160, "maxJerk": 800 }
+```
+
+- Units are the joint's. 0 or absent: no limit. The joints' own limits still apply.
+- Motions are planned within the motor's speed and acceleration, as within the joints'. `maxJerk` counts for each move as
+  a whole, as a joint's does.
+- A joint that a limited motor turns with may have 0: the motor's limit then holds it alone. An arm that follows a moving
+  target still needs the speed, acceleration and jerk of every joint, and does not hold a motor's jerk.
+- **The limit monitor** checks the motor's speed and acceleration as it checks the joints' (below).
+- `maxTorque` and `maxSegmentDistance` are refused on a motor, and so is an `M` name on a robot without a coupling.
+- When a cell starts, or changes its robot, with a `dynamics.json` that was saved for a coupled robot, the motors its robot does
+  not have are left out and the log says so. The joints' limits apply.
+- A cell's own `dynamics.json` replaces the package's as a whole: without an `M3` in it, motor 3 has no limit and is not watched.
+
+Planned: motor ranges and motor torques.
 
 ### Path settings
 
@@ -224,6 +250,7 @@ by default. Per sample it checks:
 |---|---|
 | Each joint's velocity | 1 % over the limit |
 | Each joint's acceleration, over a 10 ms window | 5 % over the limit |
+| Each motor's velocity and acceleration, where it has a limit | As a joint's |
 | Steps in a joint's velocity that the acceleration limit does not allow | 1 deg/s noise floor |
 | The tool's speed against `CART` | 1 % over the limit |
 | Each joint's torque, where `maxTorque` is set | 5 % over the limit |
@@ -235,6 +262,19 @@ A motion that exceeds a limit is logged as `Limit exceeded: ...`, with the joint
 time and the waypoint, and written as a repro file ([chapter 30](../logs-and-repros/)).
 
 The monitor reports. It does not stop or change a motion.
+
+### The joint speed guard
+
+A joint is never sent faster than 3 times its speed limit. When a tick would, that tick is not
+sent, the arm brakes to rest off its path, and the motion ends with an error that names the joint:
+`J4 would move at 3417 deg/s, its limit is 400: the motion is stopped`. What is queued does not run.
+
+The usual cause is a straight line that starts very near a singular pose, joint 5 near 0 on most
+six-axis arms. Start further from it, or use a joint move.
+
+The way the arm brakes over is not checked for collisions, and a joint at full speed right beside its
+position limit can end a little past it. At worst it is long: 115 degrees of
+joint 6 on the IRB 1200 from full speed, and 345 from the highest speed the guard lets pass. The guard is always on and is not a safety function.
 
 A program's run counts its warnings: `limit_warnings` in `/api/python/status`, and
 `limit_warning_count` with the first 100 warnings, each with its program line, in the run's

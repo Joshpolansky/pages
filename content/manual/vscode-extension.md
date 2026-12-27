@@ -73,7 +73,7 @@ seven-joint arm the elbow (chapter [5](../robot-packages/))), **Show Cell in
 3D View** (what the robots share, beside the scene), **Set Up Cell**, **Open Motion** (a tab beside Output: charts of the last five
 motions, and under **Now** the move being made, which on a simulated robot can be paused and stepped
 through), **Open Controller Settings** (motion limits, planner, data logging and server; also the gear
-of **Setup**) and **Open Python Console**. They show the same things as the web GUI's panels (chapter
+of **Setup**; what is not saved waits for its robot while you work with another) and **Open Python Console**. They show the same things as the web GUI's panels (chapter
 [22](../web-gui/)).
 
 ### Planning a way to a target
@@ -223,18 +223,18 @@ controller is simulated.
 6. [Place a table in the cell](#6-place-a-table-in-the-cell)
 7. [Correct a refused move](#7-correct-a-refused-move)
 
-The Python extension was installed as well. Without it, the first of the run keys in the editor's
-title bar, *Run Python File*, is missing. That key runs the file with the PC's Python, not on the
-controller: use **Run Program**.
+The Python extension is not installed in the pictures. With it, the editor's title bar has one more
+run key, *Run Python File*. That key runs the file with the PC's Python, not on the controller: use
+**Run Program**.
 
 ### 1. Make a project and start the controller
 
-1. Open the Command Palette with `Ctrl+Shift+P`, type `Actuate: New Project` and press Enter.
+1. Open the Command Palette with `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS), type `Actuate: New Project` and press Enter.
 2. Choose the robot. These walkthroughs use **ABB IRB 1200-7/0.7**.
 
-   ![A list titled "New Actuate Project: choose the robot" with Franka Research 3, ABB IRB
-   1200-7/0.7, Rodot and SO-101, each with a short
-   description](../images/vscode-new-project.png)
+   ![A list titled "New Actuate Project: choose the robot" with Franka Research 3, KUKA
+   LBR iiwa 14, ABB IRB 1200-7/0.7, ABB IRB 2400, Fanuc M-900iB/700, AgileX PiPER, Rodot and
+   SO-101, each with a short description](../images/vscode-new-project.png)
 
 3. Choose the folder in which to create the project, press **Create Project Here**, and enter a
    name: `first-cell`.
@@ -246,12 +246,12 @@ controller: use **Run Program**.
 6. Run **Actuate: Open 3D View** from the Command Palette. The bottom left of the
    view shows the position of the tool in mm; **Jog** opens the joint angles beside it.
 
-   ![The Actuate view with the cell first-cell and its Targets, beside the 3D View with the
-   IRB 1200. The status bar shows first-cell (sim), E-Stop, Idle and
+   ![The Actuate view with the cell first-cell, its programs and its Targets, beside the 3D View with
+   the IRB 1200. The status bar shows first-cell (sim), E-Stop, Idle and
    100%](../images/vscode-open.png)
 
-In the pictures that follow, the views that are not used are folded, and the viewer's **Program**
-key is off, so that the viewer does not draw the points of the open program.
+In the pictures that follow, the views that are not used are folded, and **Program** is off under
+**Show** in the 3D view, so that it does not draw the points of the open program.
 
 ### 2. Jog, teach a target and insert it
 
@@ -259,11 +259,11 @@ key is off, so that the viewer does not draw the points of the open program.
    Right-click **Ready** and choose **Move To (Joint)**. The robot moves.
 2. Press **Jog** in the 3D view and choose **Cartesian** and **Continuous**. The frame is **Base**.
 3. Hold **+** beside **Y** until Y is about 300 mm, then hold **−** beside **Z** until Z is about
-   400 mm. The robot moves while the key is held. Look at the green trace in the viewer, which is
+   400 mm. The robot moves while the key is held. Look at the blue trace in the viewer, which is
    the way the tool has taken, and at *Moving* in the status bar.
 
-   ![The jog controls in Cartesian mode with the minus key of Z pressed, and the robot in the viewer
-   with a green trace behind its flange](../images/vscode-jog.png)
+   ![The Jog drawer in Cartesian mode with the minus key of Z pressed, beside the robot with a blue
+   trace of the way its flange has taken](../images/vscode-jog.png)
 
 4. Point at the title of the **Targets** view and press **+** (*Teach New Target*). Enter the name
    `Above Part`, then choose **cartesian**, which stores the pose of the tool. **joint** would
@@ -279,7 +279,7 @@ key is off, so that the viewer does not draw the points of the open program.
    ```
 
 7. Go back to the Actuate view. With the cursor on an empty line, point at **Ready** and press
-   **Insert In Editor**, the second of its keys. Add a new line, and do the same for `Above Part`,
+   **Insert In Editor** in its row. Add a new line, and do the same for `Above Part`,
    `Part`, `Above Part` and `Ready`. Each key press writes one `robot.move_to_target(...)` line.
    The line above it offers *Move now*, *Reveal target* and *Show in 3D*.
 
@@ -308,7 +308,7 @@ key is off, so that the viewer does not draw the points of the open program.
 2. To see the program and the robot side by side, click the tab of the 3D View and run
    **View: Move Editor into Next Group** from the Command Palette, or drag the tab to the right
    edge.
-3. Press **Run Program**, the second run key in the editor's title bar. The robot moves, and the
+3. Press **Run Program** in the editor's title bar. The robot moves, and the
    output *Actuate Program* opens below. Look for the three lines the program printed and the last
    line, *Script execution completed successfully*.
 
@@ -327,7 +327,7 @@ A mistake in the program is shown in the same output, with the number of its lin
    joints, the TCP, the state of the motion and the user variables, read from the controller.
 
    ![The debugger paused at line 9, which is highlighted. The Variables view shows visit = 1, and
-   under Robot the joints, tcp and motion = idle](../images/vscode-debug.png)
+   under Robot the joints and the tcp](../images/vscode-debug.png)
 
 4. Press **Step Over** (F10) twice. The first step prints the line. The second runs the move of
    line 10, and the robot moves up.
@@ -364,16 +364,16 @@ A path is a list of waypoints that runs without a program (chapter [13](../paths
 3. Right-click a waypoint to change it.
 
    ![The path inspection with the waypoints Ready, Above Part and Part, and the menu of the third
-   waypoint: Move to Waypoint, Run from Here, Set Move Type, Set Blend, Add Current Position,
-   Remove Waypoint](../images/vscode-path.png)
+   waypoint: Move to Waypoint, Run from Here, Show In 3D View, Edit in 3D View, Set Move Type, Set
+   Blend, Add Current Position, Remove Waypoint. The path is drawn beside the robot](../images/vscode-path.png)
 
    For waypoint 2, choose **Set Move Type...** and **Joint**, then **Set Blend...** and enter `50`.
    The robot may now round that corner by 50 mm. Without a value the controller's default applies.
 4. Point at the path and press **Run Path**. The robot goes through the three waypoints and stops
    at the last one. In the trace, the corner above the part is rounded.
 
-   ![The path with "joint, blend 50.0" at its second waypoint, and the trace of the run in the
-   viewer](../images/vscode-path-run.png)
+   ![The path with "joint, blend 50.0" at its second waypoint, and the robot at its last one in the 3D
+   View](../images/vscode-path-run.png)
 
 5. **Run from Here** on waypoint 2 runs the rest of the path from there. **Move to Waypoint** on
    waypoint 1 takes the robot back to its start.
@@ -400,9 +400,11 @@ A path is a list of waypoints that runs without a program (chapter [13](../paths
    is written to `"scene"` in `cell.json` (chapter [8](../scene-and-collision/)).
 5. Press **Leave Setup**, then **Show**, **Collision** in the view. The light blue spheres are the shape
    of the arm for the collision check, and the outlined box is the table's. The controller compares
-   these, not the drawn models.
+   these, not the drawn models. If `inspection` is still selected in **Paths**, its last waypoint is now
+   red: the table is in its way. `Esc` in the **Paths** view takes the path out of the 3D view.
 
-   ![The robot covered by light blue spheres, and the outlined table](../images/vscode-cell-collision.png)
+   ![The robot covered by light blue spheres, the outlined table, and the path with its third waypoint
+   in red](../images/vscode-cell-collision.png)
 
 ### 7. Correct a refused move
 
@@ -414,7 +416,7 @@ The top of the table is at 250 mm, and `Part` was taught at about 240 mm: inside
 
    ```text
    MoveError: collision: irb1200/link_6 would come within 10 mm of scene/table (margin 10 mm),
-   74% of the way along the move to a waypoint (line 8)
+   73% of the way along the move to a waypoint (line 8)
    ```
 
    ![Line 8 of the program marked "refused: collision", the robot above the table, and the
@@ -431,7 +433,7 @@ The top of the table is at 250 mm, and `Part` was taught at about 240 mm: inside
    beside **Z** until the robot goes no further. Jogging is checked in the same way, and stops
    before the table, in this example at 279.8 mm.
 
-   ![The jog controls in Step mode with a step of 10 and Z at 279.80 mm, and the robot just above the
+   ![The Jog drawer in Step mode with a step of 10 and Z at 279.79 mm, and the robot just above the
    table](../images/vscode-refused-jog.png)
 
 4. Press **+** beside **Z** once, for some room.

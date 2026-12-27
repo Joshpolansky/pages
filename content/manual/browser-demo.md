@@ -32,6 +32,7 @@ again. Each entry keeps its own programs, targets, paths and settings, and has a
 | Rodot | no addition | A six-joint desktop arm. Its examples include some with loose boxes and a tool camera |
 | Franka Research 3 | `?robot=fr3` | A seven-joint arm |
 | ABB IRB 1200 | `?robot=irb1200` | A six-joint arm |
+| Fanuc M-900iB/700 | `?robot=m900ib700` | A heavy six-joint arm. Its first example restacks a pallet |
 | SO-101 | `?robot=so101` | A five-joint arm with a gripper |
 | Belt Picking | `?cell=belt` | An IRB 1200 that picks parts from a moving belt (chapter [33](../moving-frames/)) |
 | Two-Arm Carry | `?cell=fr3_carry` | Two FR3 arms that carry one box (chapter [34](../carriers/)). The jog panel has a choice of arm |

@@ -27,6 +27,16 @@ first package of an id wins:
 The log names the folders it searched and where it found the robot at start, for example
 `Robot: rodot (package, bundled)`.
 
+When the package a cell names cannot be read, the cell does not start, and the error lists everything
+that is wrong with the package:
+
+```
+cell.json: robot.package: "mybot" cannot be used: .../robots/mybot/robot.json: visual is required
+(a .glb, or a procedural .json); home is required (one value per axis)
+```
+
+For an id that is in none of the folders, the error lists the ids that were found.
+
 A package found only in the user's library is found only by a controller on the same machine.
 To take a project to another machine, copy the package into the project's `robots/`.
 
@@ -40,6 +50,12 @@ Among others:
 | `so101` | LeRobot SO-101 | 5 (and a locked gripper joint) | `sts` hardware profile. Gives up the tool's heading; gripper built in. URDF with masses. |
 | `irb1200` | ABB IRB 1200-7/0.7 | 6 | `egm` hardware profile. URDF without masses. |
 | `fr3` | Franka FR3 | 7 | Simulation only: no hardware profile. Default speed 0.5. |
+| `irb2400` | ABB IRB 2400-12/1.55 | 6 | Simulation only. A parallelogram drives the elbow. URDF without masses. |
+| `m900ib700` | Fanuc M-900iB/700 | 6 | Simulation only. A parallelogram drives the elbow. URDF without masses. |
+| `iiwa14` | KUKA LBR iiwa 14 R820 | 7 | Simulation only. Default speed 0.5. URDF without masses. |
+| `piper` | AgileX PiPER, without its gripper | 6 | Simulation only. Default speed 0.5. |
+| `scara` | A SCARA of our own design | 4 (one slides) | Simulation only. Default speed 0.5. The tool stays vertical. URDF without masses. |
+| `delta` | A delta of our own design | 4 (three arms and a turn) | Simulation only, **without collision checks** and without a 3D model. Default speed 0.5. The tool stays vertical. |
 
 [Appendix C](../robots-and-drivers/) says more about each robot and what drives it.
 
@@ -88,14 +104,16 @@ robots/irb1200/
 | `axes` | The URDF's moving joints, base to tool: `count`, `names` (URDF joint names) and `units` (`deg` for revolute, `mm` for prismatic; default `deg`). |
 | `locked_joints` | Joints held at their `home` value. The controller plans without them, and targets carry the other joints only. |
 | `urdf` | The URDF file. |
-| `tool_link` | The URDF link that is the flange, the frame tools are mounted on. Default `tool0`. |
-| `visual`, `visual_alternates` | The 3D model the views load, and other models to choose from. |
+| `kinematics` | In place of `urdf`, for a robot that a URDF cannot hold (below). |
+| `tool_link` | The URDF link that is the flange, the frame tools are mounted on. Default `tool0`. When the URDF has no such link the cell does not start, and the error names the links at the end of a chain. |
+| `visual`, `visual_alternates` | The 3D model the views load, and other models to choose from. May be left out beside `kinematics`: the views then draw no robot. |
 | `home` | The home position, one value per axis, locked joints included. |
 | `default_speed` | The speed override set when the robot is loaded (1.0 is full speed). |
-| `dynamics` | Motion limits used when the cell has no `dynamics.json` (chapter 9). Default `dynamics.json`. |
+| `dynamics` | Motion limits used when the cell has no `dynamics.json` (chapter 9). Default `dynamics.json`. Without either file, see below. |
 | `targets` | Starter targets, read-only, in the targets format (chapter 4). Default `targets.json`. |
 | `programs` | Demo programs: `.py` for the controller, `.js` for the browser demo. |
-| `orientation` | For a robot with fewer than six joints: the rotation it gives up (below). |
+| `orientation` | For a robot with fewer than six joints: the rotation it gives up, or the only one it has (below). |
+| `coupling` | For a robot whose motors do not each turn one joint: how they turn (below). |
 | `collision` | Collision spheres, allowed link pairs and the default margin (chapter 8). |
 | `scene` | Boxes drawn and checked in a cell that has no `scene` of its own (chapter 8). |
 | `equipment` | What is built into the robot, as `cell.json` keys: the SO-101's `gripper` (chapter 10). |
@@ -120,7 +138,105 @@ degrees and mm (chapter 3).
   nothing.
 - A joint's `effort` in the URDF is not used as a torque limit.
 - Box, cylinder and sphere collision shapes become collision spheres. A link whose shape is
-  a mesh needs spheres in `robot.json` (chapter 8).
+  a mesh, or that is drawn as a mesh and has none, needs spheres in `robot.json` (chapter 8). Until it has them the robot moves, but
+  collision checking does not cover that link. The 3D view and the extension's *Collision
+  Checking* row name such links.
+
+### A robot without a URDF
+
+A URDF is a chain of links, so it cannot hold a delta, whose three arms carry one platform. The
+package of such a robot has `kinematics` in place of `urdf` (mm and degrees):
+
+```json
+"kinematics": {
+  "type": "delta",
+  "base_radius": 200, "arm": 350, "platform_radius": 50, "rod": 800,
+  "arm_limits": [-45, 90], "max_ball_angle": 60,
+  "turn_axis": true, "turn_limits": [-360, 360]
+}
+```
+
+| Key | |
+|---|---|
+| `type` | `delta` is the only one. |
+| `base_radius` | From the middle of the base to each motor's axis. |
+| `arm`, `rod` | Lengths of the arms and of the rods. |
+| `platform_radius` | From the middle of the platform to where the rods hold it. |
+| `arm_limits` | Optional: the arms' range. 0 is level, positive is down. |
+| `max_ball_angle` | Optional: how far the rods may swing sideways in their ball joints. |
+| `turn_axis`, `turn_limits` | Optional: `true` adds a fourth joint that turns the tool, and its range. |
+
+The other four keys are required; a key that is not known is refused. `tool_link`, `locked_joints`,
+`orientation` and `coupling` do not go with `kinematics`, and the cell's `robot.tool_link` is refused.
+
+- The base frame lies in the plane of the motors, so the tool's `z` is negative. The TCP is the
+  middle of the platform, pointing straight down (`rx` = 180). For a tilted pose the TCP goes to
+  the position and the tool stays upright; the program's output says so ("A robot that turns its tool
+  one way only", below).
+- Such a robot cannot stand at every combination of joints within its limits. Joints it cannot
+  stand at are refused with the reason, when they are set, added as a waypoint, or on the way of
+  a joint move: `waypoint 3 is refused: the rods of arm 1 would swing 40.4 deg sideways, past their
+  ball joints' 30`.
+- **It has no collision checks:** not against itself, its tool, the scene or other robots. The 3D
+  view, the extension's *Collision Checking* row, `GET /api/collision` (`robot_checked`) and the MCP
+  tool `get_robot_info` (`collision_checks`) say so, as do the *Cell* view and the phone page, and
+  `robot.collision_enabled()` is False. The other robots of its cell are not checked against it either.
+- It cannot ride with a moving frame, use `plan_to`, or be loaded into Isaac Sim.
+
+### Without dynamics.json
+
+In simulation, a robot without a `dynamics.json` gets motion limits made from its URDF:
+
+| Limit | Value |
+|---|---|
+| Joint velocity | The joint's `velocity` in the URDF; 60 deg/s (100 mm/s for a linear joint) when it has none, or one above 1000 deg/s (10 m/s), which is a placeholder |
+| Joint acceleration | 4 times the velocity, per second. A URDF does not give one |
+| Joint jerk | 7.5 times the acceleration, per second |
+| Tool | 1000 mm/s and 360 deg/s |
+
+They are not the maker's limits. The log says at start that they were derived and from what, and
+`GET /api/project/robot` lists them under `derivedDynamics`. A real robot does not get them: without a
+`dynamics.json` it keeps the controller's built-in limits, which are very low (5 deg/s).
+
+### Motors that turn with several joints
+
+On an arm with a parallelogram, the third motor turns the forearm against the base, not against the upper arm: it moves
+with joint 2 as well as with joint 3. `coupling` says how the motors turn with the joints: `motors = matrix * joints + offset`,
+with a row per motor and a column per moving joint. This is the ABB IRB 2400's, whose motor 3 is J2 + J3:
+
+```json
+"coupling": {
+  "matrix": [
+    [1, 0, 0, 0, 0, 0],
+    [0, 1, 0, 0, 0, 0],
+    [0, 1, 1, 0, 0, 0],
+    [0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 1, 0],
+    [0, 0, 0, 0, 0, 1]
+  ]
+}
+```
+
+- The signs follow the URDF's axes: on the Fanuc M-900iB/700 joint 3 turns the other way, and its row is
+  `[0, -1, 1, 0, 0, 0]`.
+- `offset` (optional) is the motors' values when every joint is 0.
+- A matrix that is not square or cannot be inverted is refused, and the package does not load.
+- Programs, targets and the views keep joint values. What the coupling adds is limits of the motors
+  ([chapter 9](../limits/) "Motor limits").
+
+### Parts that follow a joint
+
+Some arms have parts beside the chain from base to tool that move with a joint: the back link of a
+parallelogram, for example. The 3D model says so itself, so nothing about it is in `robot.json`: a node of the
+`.glb` with these `extras` turns about its own Z to `multiplier` times the joint's angle plus `offset`
+(degrees). `joint` is the place of the joint among those the controller moves, 1 for the first.
+
+```json
+{ "name": "follow_34", "extras": { "follow": { "joint": 3, "multiplier": -1, "offset": 0 } } }
+```
+
+`scripts/urdf_to_glb.py` writes it for the URDF's `<mimic>` joints. The controller does not move or check such parts: they have no
+collision shapes.
 
 ### Equipment
 
@@ -244,12 +360,42 @@ gives way to the other:
 "orientation": { "free": "heading", "near_axis": 10, "tilted": 30 }
 ```
 
+### A robot that turns its tool one way only
+
+```json
+"orientation": { "only": "heading" }
+```
+
+A SCARA turns its tool about the vertical and cannot tilt it. Its package says so with `only`,
+which stands alone: it cannot be combined with `free`. `"heading"`, the base's Z, is the only
+value. The robot must have four or five moving joints, and each must slide or turn about that axis.
+
+An orientation such a robot cannot have is not an error. For every kind of Cartesian move, target
+and path the TCP goes exactly to the position, and the tool turns as near to the asked orientation
+as it can. A program's output says so once, at its end, with the largest angle left out:
+
+```
+Note: the tool stays vertical on this robot: up to 30 deg of tilt left out
+```
+
+Angles below 0.1° are not mentioned, and programs in the browser do not print the note. A position
+out of reach is still an error.
+
+A tool asked to point nearly the opposite way, more than 150° off, has no clear nearest turn. It
+then keeps the turn it had at the waypoint before.
+
+"Vertical" is the way the tool points on the robot, usually straight down (`rx` = 180).
+A tool frame that is itself tilted (chapter 6) is accounted for.
+
+Of the rotation jogs only the one about the vertical works: RZ, unless the jog frame is itself
+tilted. The others are refused, and the clients do not show them.
+
 ### A package that says nothing
 
 The tool is turned as near the asked orientation as the arm can reach with the TCP at the
 position: the smallest single rotation between the two.
 
-### Either way
+### In every case
 
 - Joint moves, joint jogs and joint targets work as on any robot.
 - `solve_ik` succeeds with `positionError` about zero and reports the rotation given up as
