@@ -1,28 +1,31 @@
 # The videos of the Actuate page. `youtube` is the video's id on YouTube; without one the page shows "Soon".
 - group: Start here
   videos:
-    - { key: highlights, title: Actuate in one minute, text: "A little of everything below.", length: "1:01", youtube: "gsGwNUVb3z0" }
+    - { key: highlights, title: Actuate in one minute, text: "A little of everything below.", length: "1:01", youtube: "IvGcj1-eN1o" }
 - group: Program it
   videos:
     - { key: first-move, title: First move, text: From an open project to a moving robot., length: "0:49", youtube: "iCi8Ow19rW8" }
     - { key: writing-programs, title: Writing programs, text: "Python in VS Code, with the robot in view.", length: "0:39", youtube: "cJ3XFE0QdP0" }
     - { key: debugging, title: Debugging, text: "Breakpoints, stepping and variables while the robot runs a program.", length: "0:50", youtube: "3DVtONwh2CQ" }
-    - { key: targets-and-paths, title: Targets and paths, text: "Teach points and run them in order, without a program.", length: "0:54", youtube: "eK9HKKk3bOY" }
+    - { key: targets-and-paths, title: Targets and paths, text: "Teach points, drag them, and run them in order, without a program.", length: "0:53", youtube: "IhhjWRgEVv0" }
+    - { key: pick-up, title: Pick up and put down, text: "Click a part in the 3D view and say where it goes.", length: "0:50", youtube: "eAC_Fi8kQhs" }
 - group: Move well
   videos:
     - { key: motion-quality, title: Motion quality, text: "Corners, curves, and how the joints follow them.", length: "0:43", youtube: "BVIvlEC33T4" }
-    - { key: collision-checking, title: Collision checking, text: Every move is checked before it starts., length: "0:36", youtube: "APb12naUXcg" }
-    - { key: planning, title: Planning around obstacles, text: "A blocked move, and a way round it.", length: "0:59", youtube: "" }
+    - { key: collision-checking, title: Collision checking, text: Every move is checked before it starts., length: "0:44", youtube: "Dni5qF1_-Ss" }
+    - { key: planning, title: Planning around obstacles, text: "A blocked move, and a way round it.", length: "1:00", youtube: "ytLyrTkXuwA" }
     - { key: redundancy, title: Seven joints, text: The elbow moves while the tool holds still., length: "0:57", youtube: "igEb64hT0y0" }
     - { key: safety-diagnostics, title: Safety and diagnostics, text: "Stops, limits and what the arm is doing.", length: "0:38", youtube: "ATsjPipdczQ" }
 - group: Work together
   videos:
-    - { key: conveyor, title: Conveyor picking, text: Pick from a moving belt without stopping it., length: "0:52", youtube: "RHQ14YcCsxQ" }
+    - { key: conveyor, title: Conveyor picking, text: "Boxes merge, queue up, and are picked from the moving belt.", length: "0:58", youtube: "4f5-YRyv9a8" }
     - { key: two-arm-carry, title: Two-arm carry, text: Two arms attach to one box and move it together., length: "0:38", youtube: "XniS6AJQst4" }
     - { key: two-robots, title: "Two robots, one workspace", text: Two arms at one station without colliding., length: "0:46", youtube: "jm7T27dwDto" }
     - { key: robot-line-up, title: "One program, four robots", text: The same program on every arm., length: "0:45", youtube: "v6IRQIPZ42s" }
 - group: Set up and connect
   videos:
-    - { key: cell-setup, title: Cell setup, text: "Robots and objects, placed in the 3D view.", length: "0:51", youtube: "YOfwBkeiN_s" }
+    - { key: cell-setup, title: Cell setup, text: "A table, a part and a gripper, placed in the 3D view.", length: "0:58", youtube: "TiC3ysUWu40" }
+    - { key: import-robot, title: Import your own robot, text: "From a URDF to its first move, in the browser.", length: "0:59", youtube: "ww80OvYwGe4" }
+    - { key: find-a-place, title: Find a place, text: "Where a fixture can stand so the robot reaches the whole path.", length: "0:45", youtube: "bvI_Sf_wNU4" }
     - { key: phone-and-browser, title: On a phone and in a browser, text: "An operator page, and a demo that needs no install.", length: "0:57", youtube: "zfLp7jPexIc" }
     - { key: mcp, title: AI agents over MCP, text: "An agent reads the robot, checks a path and runs it.", length: "0:45", youtube: "6YOtSBQJ9Sk" }
